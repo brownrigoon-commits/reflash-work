@@ -257,6 +257,22 @@ td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:center;white-s
 .nav button{position:relative;}
 .nav .ncnt{display:none;position:absolute;top:3px;left:calc(50% + 5px);min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:var(--red);color:#fff;font-size:10.5px;font-weight:800;font-style:normal;line-height:17px;}
 .nav .ncnt.on{display:block;}
+/* ── 공지 · 일정 (2026-12-01) ── */
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;}
+.cal .hd{font-size:11px;font-weight:800;text-align:center;color:var(--txt-sub);padding:4px 0;}
+.cal .hd.sun,.cal .dn.sun{color:#C0392B;} .cal .hd.sat,.cal .dn.sat{color:#1F6FB8;}
+.cal .cell{min-height:62px;border-radius:8px;background:#FAFAFD;padding:3px 2px 4px;cursor:pointer;overflow:hidden;border:1.5px solid transparent;min-width:0;}
+.cal .cell.out{opacity:.38;} .cal .cell.today{border-color:var(--purple);} .cal .cell.sel{background:#EEE9FB;}
+.cal .dn{font-size:11.5px;font-weight:800;padding-left:2px;}
+.cal .chip{display:block;font-size:10px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:4px;padding:0 2px;margin-top:2px;background:#fff;}
+.cal .chip.lv{background:#E4F1FD;color:#1F6FB8;} .cal .chip.ot{background:#EEE9FB;color:var(--purple);} .cal .chip.rq{background:#FFF1E6;color:#D95B23;}
+.cal .chip.bd{background:#FFF6E5;color:#A07800;} .cal .chip.hol2{background:#FDECEC;color:#C0392B;} .cal .chip.tk{background:#E8F6EF;color:#1E7F4F;}
+.cal .more{font-size:9.5px;color:var(--txt-sub);margin-top:1px;padding-left:2px;}
+.bd-item{padding:10px 0;border-bottom:1px solid var(--line);} .bd-item:last-child{border-bottom:none;}
+.bd-cat{display:inline-block;font-size:11px;font-weight:800;border-radius:6px;padding:2px 7px;margin-right:6px;background:#FFF6E5;color:#A07800;}
+.bd-cat.m{background:#EEE9FB;color:var(--purple);} .bd-cat.td{background:#E8F6EF;color:#1E7F4F;} .bd-cat.k{background:#E4F1FD;color:#1F6FB8;}
+.bd-tx{font-size:13.5px;line-height:1.6;margin-top:6px;white-space:pre-wrap;word-break:break-word;}
+.ta{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:11px;font-size:15px;font-family:inherit;resize:vertical;background:#fff;color:var(--txt);}
 
 .emp-row{display:flex;align-items:center;justify-content:space-between;padding:13px 2px;border-bottom:1px solid var(--line);cursor:pointer;}
 .emp-row:last-child{border-bottom:none;}
@@ -310,6 +326,17 @@ body.no-scroll{overflow:hidden;touch-action:none;}
     <div id="lunchBar"></div>
     <div class="emp-grid" id="kioskGrid"></div>
     <div class="footer-logo"><img id="logoFoot" src="" alt="reflash"></div>
+  </div>
+
+  <!-- ============ 공지 · 일정 (전 직원이 함께 보는 화면 · 2026-12-01) ============ -->
+  <div class="page" id="pg-board">
+    <h2 class="sec">공지 · 일정</h2>
+    <div id="bdAdminBar"></div>
+    <div id="bdWeek"></div>
+    <div class="pick"><button onclick="bdMove(-1)">‹</button><span id="bdLabel"></span><button onclick="bdMove(1)">›</button></div>
+    <div class="card" style="padding:10px 6px;"><div id="bdCal"></div><div id="bdDay" style="margin-top:10px;padding:0 4px;"></div></div>
+    <div id="bdNotices"></div>
+    <div id="bdTasks"></div>
   </div>
 
   <!-- ============ 사업장 현황 ============ -->
@@ -373,6 +400,7 @@ body.no-scroll{overflow:hidden;touch-action:none;}
     <button class="btn y wide" id="btnReqMore" style="margin-top:8px;" onclick="openReqPick()">✋ 그 밖의 신청 (조퇴 · 늦은 출근 · 외출)</button>
     <button class="btn y wide" id="btnLeaveAdd" style="margin-top:8px;" onclick="openLeaveForm()">＋ 연차 · 반차 등록 (관리자)</button>
     <button class="btn y wide" id="btnOtAdd" style="margin-top:8px;display:none;" onclick="openOtReq({mode:'admin'})">＋ 야근 등록 (관리자 — 바로 승인)</button>
+    <button class="btn ghost wide" id="btnHist" style="margin-top:8px;display:none;" onclick="openHist()">📋 월별 신청 내역 (승인 · 반려 · 대기 · 야근 시간 조정)</button>
     <div id="leaveWaitBox" style="margin-top:14px;"></div>
     <div id="leaveBody" style="margin-top:14px;"></div>
   </div>
@@ -510,6 +538,7 @@ body.no-scroll{overflow:hidden;touch-action:none;}
 
   <div class="nav">
     <button class="on" data-p="kiosk" onclick="go('kiosk')"><span class="ico">🕐</span>출퇴근</button>
+    <button data-p="board" onclick="go('board')"><span class="ico">📅</span>일정<i class="ncnt" id="bdBadge"></i></button>
     <button data-p="status" onclick="go('status',true)"><span class="ico">📊</span>현황</button>
     <button data-p="sup" onclick="go('sup')"><span class="ico">📦</span>비품<i class="ncnt" id="supBadge"></i></button>
     <button data-p="emp" onclick="go('emp',true)"><span class="ico">👥</span>직원관리</button>
@@ -688,6 +717,50 @@ body.no-scroll{overflow:hidden;touch-action:none;}
   </div>
 </div></div>
 
+<!-- 공지 · 회의 · 할 일 올리기 (관리자 · 2026-12-01) -->
+<div class="modal-bg" id="mdBdEdit"><div class="modal">
+  <button class="modal-back" onclick="closeM('mdBdEdit')">‹</button>
+  <h3 id="beTitle">📢 공지 · 회의 · 할 일 올리기</h3>
+  <div class="muted">전 직원의 [📅 일정] 탭에 보입니다.</div>
+  <label class="f">종류</label>
+  <select id="beCat" onchange="beForm()"><option value="n">📢 공지</option><option value="m">🗣 회의 (주제 · 이야기한 내용)</option><option value="td">✅ 할 일 (다 같이)</option><option value="k">💡 알아둘 일</option></select>
+  <label class="f" id="beTiLbl">제목</label><input id="beTi" maxlength="60" autocomplete="off">
+  <label class="f" id="beTxLbl">내용</label><textarea id="beTx" class="ta" maxlength="2000" rows="6"></textarea>
+  <div class="row"><div style="flex:1;min-width:0;"><label class="f" id="beD1Lbl">보여 줄 첫날 (선택)</label><input type="date" id="beD1"></div>
+    <div style="flex:1;min-width:0;" id="beD2Box"><label class="f" id="beD2Lbl">마지막 날 (선택)</label><input type="date" id="beD2"></div></div>
+  <label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14px;"><input type="checkbox" id="bePin" style="width:18px;height:18px;padding:0;"> 📌 맨 위에 고정 (중요)</label>
+  <label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px;"><input type="checkbox" id="bePush" style="width:18px;height:18px;padding:0;"> 🔔 직원들 폰에 알림 보내기</label>
+  <div class="row" style="margin-top:16px;"><button class="btn p" style="flex:1;" id="beSave" onclick="saveBd()">올리기</button><button class="btn ghost" style="flex:1;" onclick="closeM('mdBdEdit')">닫기</button></div>
+</div></div>
+
+<!-- 업무 주기 (관리자 · 2026-12-01) — 받는 직원 본인 폰에만 보인다 -->
+<div class="modal-bg" id="mdTkEdit"><div class="modal">
+  <button class="modal-back" onclick="closeM('mdTkEdit')">‹</button>
+  <h3 id="teTitle">📝 업무 주기</h3>
+  <div class="muted">받는 직원 본인 폰의 [📅 일정] 탭 '내 업무'에만 보입니다.</div>
+  <label class="f">누구에게 (여러 명을 고르면 한 사람씩 따로 갑니다)</label><div id="teEmps"></div>
+  <label class="f">업무</label><input id="teTi" maxlength="80" autocomplete="off" placeholder="예: 12월 재고 실사표 정리">
+  <label class="f">자세한 내용 (선택)</label><textarea id="teTx" class="ta" maxlength="1000" rows="4"></textarea>
+  <label class="f">언제까지 (선택)</label><input type="date" id="teDue">
+  <label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14px;"><input type="checkbox" id="tePush" style="width:18px;height:18px;padding:0;"> 🔔 그 직원 폰에 알림 보내기</label>
+  <div class="row" style="margin-top:16px;"><button class="btn p" style="flex:1;" id="teSave" onclick="saveTk()">주기</button><button class="btn ghost" style="flex:1;" onclick="closeM('mdTkEdit')">닫기</button></div>
+</div></div>
+
+<!-- 월별 신청 내역 (관리자 · 2026-12-01) -->
+<div class="modal-bg" id="mdHist"><div class="modal" style="max-height:94vh;">
+  <button class="modal-back" onclick="closeM('mdHist')">‹</button>
+  <h3>📋 월별 신청 내역</h3>
+  <div class="muted">직원이 올린 연차·반차·야근·그 밖의 신청과 지각 정정 — 승인·반려·대기·취소. 대기 건은 여기서 처리하고, 야근은 시간을 골라 승인하거나 승인한 시간을 고칩니다.</div>
+  <div class="pick" style="margin-top:12px;"><button onclick="histMove(-1)">‹</button><span id="histLabel"></span><button onclick="histMove(1)">›</button></div>
+  <div class="row" style="gap:6px;margin-bottom:10px;">
+    <select id="histEmp" onchange="renderHist()" style="flex:1;min-width:0;padding:9px 8px;font-size:14px;"></select>
+    <select id="histKind" onchange="renderHist()" style="flex:1;min-width:0;padding:9px 8px;font-size:14px;"><option value="">모든 신청</option><option value="lv">연차·반차</option><option value="ot">야근</option><option value="rq">그 밖의 신청</option><option value="rp">지각 정정</option></select>
+    <select id="histSt" onchange="renderHist()" style="flex:1;min-width:0;padding:9px 8px;font-size:14px;"><option value="">모든 상태</option><option value="w">대기</option><option value="ok">승인</option><option value="x">반려</option><option value="del">취소</option></select>
+  </div>
+  <div id="histBody"></div>
+  <button class="btn ghost wide" style="margin-top:12px;" onclick="closeM('mdHist')">닫기</button>
+</div></div>
+
 <!-- 그 밖의 신청 — 무엇을 신청할지 고르기 (직원 본인) -->
 <div class="modal-bg" id="mdReqPick"><div class="modal">
   <button class="modal-back" onclick="closeM('mdReqPick')">‹</button>
@@ -791,7 +864,7 @@ body.no-scroll{overflow:hidden;touch-action:none;}
 /* ================== 데이터 ================== */
 const LS='reflash_tna_v1';
 /* ── 자동 업데이트: 배포된 새 버전을 감지하면 스스로 새로고침 (10분 캐시 대기 불필요) ── */
-const APP_VER='20261126_132528'; // 배포판_생성.py가 빌드 시각으로 교체
+const APP_VER='20261201_103812'; // 배포판_생성.py가 빌드 시각으로 교체
 window._doReload=u=>location.replace(u);
 async function checkUpdate(){
   if(APP_VER==='dev'||!/^https?:/.test(location.protocol))return;
@@ -849,6 +922,7 @@ function failRetry(){
   Object.keys(DB.recHold||{}).forEach(k=>{ const [d,e]=k.split('|'); if(d&&e)queueRec(d,e,{full:true}); });
   // 비품: 서버가 거부해 멈춰 둔 신청을 다시 올릴 대상으로 (관리자 알림은 이미 갔으므로 또 보내지 않는다)
   const so=supOutbox(); Object.keys(so).forEach(id=>{ if(so[id]===2)so[id]=3; }); supFlagBad.clear();
+  Object.values(DB.colOut||{}).forEach(O=>Object.values(O||{}).forEach(p=>{ if(p)delete p.bad; }));   // 공지·업무: 보안규칙을 바꾼 뒤 다시 올린다
   save(); renderFailBar();
   if(cloudOn()){ cloudSync(); toast('다시 보내는 중입니다'); } else toast('인터넷에 연결되면 자동으로 보냅니다'); }
 function failClear(){ if(!confirm('이 알림만 지울까요?\n(저장되지 못한 내용 자체는 그대로 남습니다)'))return;
@@ -905,11 +979,12 @@ function go(p,needAdmin){
   if(p==='pay')renderPay();
   if(p==='leave')renderLeave();
   if(p==='sup')renderSup();
+  if(p==='board')renderBoard();
   if(p==='set'){renderNotifyCard();applySetLock();renderPushUI();renderGeoCard();renderHolCard();renderPinWeak();renderLeftCard();}
   window.scrollTo(0,0);
 }
 function checkPin(){
-  if(pinHash(document.getElementById('pinInput').value)===effPinH()){ adminOK=true; DB.settings.adminOK=true; save(); closeM('mdPin'); go(pendingPage||'emp',false); toast('이 기기를 관리자 기기로 기억합니다'); }
+  if(pinHash(document.getElementById('pinInput').value)===effPinH()){ adminOK=true; DB.settings.adminOK=true; save(); try{ pushRefresh(); }catch(e){} closeM('mdPin'); go(pendingPage||'emp',false); toast('이 기기를 관리자 기기로 기억합니다'); }
   else toast('비밀번호가 올바르지 않습니다');
 }
 document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&document.getElementById('mdPin').classList.contains('on'))checkPin(); });
@@ -1456,7 +1531,8 @@ function leavesDB(){ DB.leaves=DB.leaves||{}; DB.leaves.grants=DB.leaves.grants|
 const ID_OK=/^[A-Za-z0-9_-]{1,40}$/;
 const HM_OK=/^([01]?\d|2[0-3]):[0-5]\d$/;
 const TOPIC_OK=/^[A-Za-z0-9_-]{1,64}$/;
-function safeId(s){ return typeof s==='string'&&ID_OK.test(s); }
+const ID_BAD=new Set(Object.getOwnPropertyNames(Object.prototype).concat(['prototype']));   // '__proto__'·'constructor' 같은 이름 — 표의 열쇠로 쓰면 화면이 멈췄다(2026-12-01 검토)
+function safeId(s){ return typeof s==='string'&&ID_OK.test(s)&&!ID_BAD.has(s); }
 function safeDate(s){ return typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s); }
 function safeHM(s){ return typeof s==='string'&&HM_OK.test(s); }
 function safeNum(v,lo,hi){ return (typeof v==='number'&&isFinite(v)&&v>=lo&&v<=hi)?v:null; }
@@ -1547,7 +1623,8 @@ function lvClean(id,x){
   delete x.id;   // 열쇠는 바깥(확인된 id)만 쓴다 — 항목 안의 id 칸이 onclick 자리로 새던 것 (2026-11-26 검토)
   delete x.sendErr;   // '서버가 거부함'은 그 기기만의 표시 — 서버에서 온 값은 믿지 않는다(다른 관리자 기기에 빨간 띠가 뜨고 승인이 막혔다)
   if(x.k==='ot'){ if(!otItemMinOk(x.m))delete x.m; if(x.af!==1)delete x.af; if(x.by!=='dev')delete x.by;   // 야근 신청: 분(30분 단위)·퇴근 뒤 표시·적은 곳
-    if(x.dn!==0&&x.dn!==1)delete x.dn; if(x.ext!==1)delete x.ext; }   // 저녁(1 먹음·0 안 먹음) · 연장
+    if(x.dn!==0&&x.dn!==1)delete x.dn; if(x.ext!==1)delete x.ext;   // 저녁(1 먹음·0 안 먹음) · 연장
+    if(x.om!=null&&!otItemMinOk(x.om))delete x.om; }   // 처음 신청한 시간(관리자가 고쳐 승인했을 때)
   if(x.st!=null&&x.st!=='w'&&x.st!=='x')delete x.st;
   if(typeof x.ts!=='number'||!isFinite(x.ts))x.ts=0;
   return x;
@@ -2355,7 +2432,7 @@ function openRec(id,ds){
           +(otDayBrkWarn(e1,ds)?`<div style="font-size:12px;color:#C0392B;margin-top:3px;">⚠️ 야근 ${fmtHM(otDayTot(e1,ds))} — ${otMealOn(e1,ds)?'저녁 30분을 넣어도':'쉬는 시간(저녁) 없이'} 법정 쉬는 시간보다 ${fmtHM(otDayBrkWarn(e1,ds))} 모자랍니다(일한 시간 4시간마다 30분 · 근로기준법 제54조)</div>`:'')+its.map(x=>{
           const m=otItemMin(x), st=x.st==='w'?'<span style="color:#D95B23;font-weight:700;">⏳ 확인 대기</span>':x.st==='x'?'<span style="color:#C0392B;font-weight:700;">✗ 반려</span>':'<span style="color:#1E7F4F;font-weight:700;">✓ 승인</span>';
           return `<div style="padding:7px 0;border-top:1px dashed #C7CBF5;font-size:13px;line-height:1.6;"><b>${fmtHM(m)}</b> (${otItemSpan(e1,x)}) ${st}${x.ext?' <span class="tag man">⏱ 연장</span>':''}${x.af?' <span class="tag man">퇴근 뒤 신청</span>':''}${x.by==='dev'?' <span class="tag man">관리자·공용 기기</span>':''}${otDnTag(x)}${x.memo?`<br>작업: ${esc(x.memo)}`:''}
-            <div class="row" style="margin-top:6px;gap:6px;">${x.st==='w'?`<button class="btn p" style="flex:1;padding:8px;font-size:12.5px;" onclick="otItemAct('${x.id}','ok')">승인</button><button class="btn ghost" style="flex:1;padding:8px;font-size:12.5px;" onclick="otItemAct('${x.id}','no')">반려</button>`
+            <div class="row" style="margin-top:6px;gap:6px;">${x.st==='w'?`<select id="rqm_${x.id}" onchange="otPick('${x.id}',this.value)" style="flex:1;" title="승인할 야근 시간">${mo(otPicked(x.id,m))}</select><button class="btn p" style="flex:1;padding:8px;font-size:12.5px;" onclick="otApproveSel('${x.id}','rqm_${x.id}')">승인</button><button class="btn ghost" style="flex:1;padding:8px;font-size:12.5px;" onclick="otItemAct('${x.id}','no')">반려</button>`
               :x.st==='x'?`<button class="btn ghost" style="flex:1;padding:8px;font-size:12.5px;" onclick="otItemAct('${x.id}','ok')">다시 승인</button>`
               :`<select style="flex:1;" onchange="otItemAct('${x.id}','min',this.value)">${mo(m)}</select><button class="btn ghost" style="flex:1;padding:8px;font-size:12.5px;" onclick="otItemAct('${x.id}','no')">승인 취소</button>`}</div></div>`; }).join(''); } } }
   const holWork=!isWorkday(emp(id),new Date(ds+'T00:00:00'))&&!!r.in;
@@ -2915,7 +2992,8 @@ function renderLeave(){
   const ba=document.getElementById('btnLeaveAdd'); if(ba)ba.style.display=canManage()?'block':'none';
   const bm=document.getElementById('btnReqMore'); if(bm)bm.style.display=myEmpId()?'block':'none';
   { const bo=document.getElementById('btnOtReq'); if(bo)bo.style.display=myEmpId()?'block':'none';
-    const bx=document.getElementById('btnOtAdd'); if(bx)bx.style.display=canManage()?'block':'none'; }
+    const bx=document.getElementById('btnOtAdd'); if(bx)bx.style.display=canManage()?'block':'none';
+    const bh=document.getElementById('btnHist'); if(bh)bh.style.display=canManage()?'block':'none'; }
   renderLeaveWait();
   const can=canManage();
   document.getElementById('btnLeaveAdd').style.display=can?'':'none';
@@ -3000,27 +3078,28 @@ function saveLeave(){
   if(!e||!from){toast('직원과 날짜를 골라 주세요');return;}
   if(to<from){toast('종료일이 시작일보다 빠릅니다');return;}
   if(t!=='full'&&to!==from){toast('반차는 하루씩 등록해 주세요');return;}
-  const L=leavesDB(), add={}, skip=[], repl=[];
+  const L=leavesDB(), add={}, skip=[], repl=[], rn=[];
   for(let d=new Date(from+'T00:00:00');fmtD(d)<=to;d.setDate(d.getDate()+1)){
     const ds=fmtD(d);
     if(!isWorkday(e,d)){ if(from===to)skip.push(ds+'(휴무일)'); continue; }
     const dup=leaveAnyOn(ds,eid);               // 확정뿐 아니라 '승인 대기' 신청도 중복으로 본다
+    const id='l'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
     if(dup){
       if(dup.st==='w'&&dup.t!==t){              // 대기 중인 신청과 종류가 다르다(반차↔종일) → 바꿔 준다
         /* leaveAnyOn 은 items 의 값을 그대로 돌려줘서 dup.id 가 없다 —
            queueLeave(undefined) 는 큐에서 조용히 버려져 반려가 서버에 안 올라갔다.
            (직원 폰에는 유령 대기 건이 남고 그날 재신청이 막혔다) */
         const dupId=Object.keys(L.items).find(k=>L.items[k]===dup);
-        dup.st='x'; dup.ts=Date.now(); if(dupId)queueLeave(dupId); repl.push(ds);
+        dup.st='x'; dup.ts=Date.now(); if(dupId)queueLeave(dupId); repl.push(ds); rn.push({ds:ds,from:dup.t,id:id});
       } else { skip.push(ds+(dup.st==='w'?`(이미 ${LEAVE_NM[dup.t]}로 신청됨 — 승인하면 됩니다)`:'(이미 등록)')); continue; }
     }
-    const id='l'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
     add[id]={e:eid,d:ds,t,memo,ts:Date.now()};
   }
   const n=Object.keys(add).length;
   if(!n){toast(skip.length?'등록할 수 있는 근무일이 없습니다: '+skip.join(', '):'등록할 근무일이 없습니다');return;}
   Object.assign(L.items,add); save();
   Object.keys(add).forEach(id=>queueLeave(id,true));   // 던져놓기 금지 — 실패하면 직원이 결근으로 잡힌다
+  rn.forEach(o=>notifyEmp('dc',eid,`🔄 ${decDay({d:o.ds})} ${LEAVE_NM[o.from]} 신청 대신 ${LEAVE_NM[t]}(으)로 등록되었습니다`,{lv:o.id,st:''}));   // 신청한 직원에게
   closeM('mdLeave'); lvView=lvPeriodOf(e,from)-lvCur(e); renderLeave();
   toast(`${e.name}님 ${LEAVE_NM[t]} ${n}건 등록`
     +(repl.length?` (신청 ${repl.length}건을 이 내용으로 바꿨습니다)`:'')
@@ -3030,7 +3109,9 @@ function delLeave(id){
   if(!canManage())return;
   const x=leavesDB().items[id]; if(!x)return;
   if(!confirm(`${(emp(x.e)||{}).name||''}님 ${x.d} ${LEAVE_NM[x.t]}을(를) 삭제할까요?`))return;
+  const fresh=(DB.pendLv||[]).some(p=>p.id===id&&p.nw);   // 아직 서버에 없는 것(방금 잘못 등록) — 직원은 모른다
   x.del=true; x.ts=Date.now(); save(); queueLeave(id); renderLeave(); toast('삭제했습니다');
+  if(!fresh)notifyEmp('dc',x.e,`✗ ${decDay(x)} ${LEAVE_NM[x.t]||'연차'}을(를) 관리자가 지웠습니다 — 확인해 주세요`,{lv:id,del:true});
 }
 /* 연차 전송 대기열 — 출퇴근 기록(DB.pending)과 같은 방식.
    예전에는 던져 놓고 결과를 무시했다. 그래서 전송이 실패하면
@@ -3129,7 +3210,7 @@ async function flushLeaves(){
                   :'⚠️ 연차 변경이 서버에서 거부되었습니다. 화면 위 빨간 띠를 봐 주세요');
     }
     if((okN||took)&&DB.pendLv.length)setTimeout(flushLeaves,0);
-  } finally { lvBusy=false; }
+  } finally { lvBusy=false; setTimeout(evOutFlush,0); }
 }
 /* 연차 발생일수(grants) — 예전에는 던져놓기여서 실패하면 토스트는 '저장했습니다'인데
    25초 뒤 옛 값으로 되돌아갔다(3일 차이 = 통상시급×24시간). 이제 실패를 사람에게 알린다. */
@@ -4037,7 +4118,7 @@ function exportExcel(){
 
 /* ================== 설정 ================== */
 function lockAdmin(){
-  DB.settings.adminOK=false; save(); adminOK=false;
+  DB.settings.adminOK=false; save(); adminOK=false; try{ pushRefresh(); }catch(e){}   // 폰 알림 구독을 공용 기기로
   toast('잠금이 다시 켜졌습니다. 관리자 메뉴 진입 시 비밀번호를 묻습니다');
   go('kiosk');
 }
@@ -4509,7 +4590,7 @@ async function flushPending(){
     }
     // 한 번 돌고 남아 있으면 바로 한 번 더 — 전송 중에 밀린 항목이 25초를 기다리지 않게
     if(okN&&DB.pending.length)setTimeout(flushPending,0);
-  } finally { pendBusy=false; }
+  } finally { pendBusy=false; setTimeout(evOutFlush,0); }
 }
 let syncBusy=false, notifyCache=null;
 async function cloudSync(){
@@ -4596,6 +4677,8 @@ async function cloudSync(){
       DB.employees.forEach(e=>dirtyMark('emps',e.id,null,sanitizeEmp(e))); cloudPushRoster();
     }
     supMergeCloud(room.supplies); supBadge(); // 비품: 클라우드 우선 + 이 기기에서 만든 미전송분 올림
+    colMerge('board',room.board,syncStart); colMerge('tasks',room.tasks,syncStart); colFlush('board'); colFlush('tasks'); bdBadge();   // 공지·업무 (2026-12-01) · 읽기 시작한 뒤 올라간 것은 지킨다
+    evOutFlush();   // 못 보낸 알림
     // 관리자 전용 데이터 수신 (급여·주민번호·계좌·급여탭 수정값)
     if(cloudCfg().role==='admin'){
       if(room.priv){
@@ -4642,6 +4725,8 @@ async function cloudSync(){
       if(document.getElementById('pg-emp').classList.contains('on'))renderEmpList();
       if(document.getElementById('pg-pay').classList.contains('on'))renderPay();
       if(document.getElementById('pg-leave').classList.contains('on'))renderLeave();
+      if(document.getElementById('pg-board').classList.contains('on'))renderBoard();
+      histRefresh();   // 월별 신청 내역 창이 열려 있으면 새 값으로
       if(document.getElementById('pg-sup').classList.contains('on'))renderSup();
     }
     if(document.getElementById('pg-set').classList.contains('on')){renderNotifyCard();applySetLock();renderPinWeak();renderHolCard();renderLeftCard();}
@@ -4652,6 +4737,10 @@ async function cloudSync(){
 /* 알림 문구 — 화면 알림·ntfy·회사 PC 웹푸시가 같은 문장을 쓴다 */
 function evText(ev){
   if(ev.k==='in'||ev.k==='out')return `${ev.n}님이 ${ev.k==='in'?'출근':'퇴근'}했습니다 (${ev.t})`;
+  if(ev.k==='dc')return String(ev.t||'');                  // 승인·반려·시간 조정 — 앱이 만든 문장 그대로 (2026-12-01)
+  if(ev.k==='tk')return `📝 새 업무: ${ev.t}`;
+  if(ev.k==='nt')return String(ev.t||'');                  // '📢 공지 제목' — 종류 그림이 이미 들어 있다
+  if(ev.k==='td')return `${ev.n}님이 업무 1건을 끝냈습니다 — [📅 일정]에서 확인`;   // 업무 제목·한마디는 넣지 않는다
   if(ev.k==='lv')return `${ev.n}님이 연차를 신청했습니다 — ${ev.t}`;
   if(ev.k==='ot')return `${ev.n}님이 야근을 신청했습니다 — ${ev.t}`;
   if(ev.k==='rp')return `${ev.n}님이 지각 정정을 신고했습니다 — ${ev.t}`;
@@ -4741,8 +4830,12 @@ async function testBoss(){
 }
 function shouldNotify(ev){
   const c=cloudCfg(); if(!c)return false;
+  // 결정·새 업무는 받는 직원 한 사람에게 · 새 공지는 직원 모두에게 · 직원이 업무를 끝냄은 관리자에게 (2026-12-01)
+  if(ev.k==='dc'||ev.k==='tk')return c.role==='staff'&&!!c.myEmpId&&ev.to===c.myEmpId;
+  if(ev.k==='nt'){ const me=c.myEmpId?emp(c.myEmpId):null; return c.role==='staff'&&!!me&&!(me.leaveDate&&me.leaveDate<todayStr()); }   // 지금 다니는 직원 폰
+  if(ev.k==='td')return c.role==='admin'&&adminOK;          // 관리자 비밀번호를 넣은 기기만(공용 기기 아님)
   // 연차·야근·지각 신청은 **관리자에게만** 알린다 (동료 신청을 직원에게 보여 줄 이유가 없다)
-  if(evNeedsOk(ev))return c.role==='admin'&&ev.i!==c.myEmpId;
+  if(evNeedsOk(ev))return c.role==='admin'&&adminOK&&ev.i!==c.myEmpId;   // 관리자 비밀번호를 넣은 기기만 — 동료가 쓰는 출퇴근 기기에 사유·작업 내용이 뜨지 않게
   if(c.role==='staff'&&ev.r==='a')return false; // 임원 출퇴근은 직원에게 비노출
   const me=c.role==='staff'?c.myEmpId:'_admin';
   if(c.role==='staff'&&ev.i===c.myEmpId)return false; // 본인 기록은 알림 제외
@@ -4761,16 +4854,27 @@ function showNotif(ev){
 }
 function handleEvents(events){
   const first=!DB.settings.lastEvt;
-  if(!events){ if(first)DB.settings.lastEvt='0'; return; }
-  const keys=Object.keys(events).sort();
+  if(!events){ if(first)DB.settings.lastEvt='0'; if(!DB.settings.lastEvtD)DB.settings.lastEvtD='d0'; return; }
+  const all=Object.keys(events).sort(), keys=all.filter(k=>k[0]!=='d'), dk=all.filter(k=>k[0]==='d');   // 'd…' = 결과·업무·공지 알림(2026-12-01) — 따로 센다
+  if(!DB.settings.lastEvtD){   // 이 판을 처음 연 기기 — 6시간 안의 것만 보여 준다
+    const since=Date.now()-6*3600e3;
+    if(!first)dk.forEach(k=>{ const ev=events[k]; if(ev&&(ev.ts||0)>since&&shouldNotify(ev))showNotif(ev); });
+    DB.settings.lastEvtD=dk.length?dk[dk.length-1]:'d0';
+  } else {
+    const nd=dk.filter(k=>k>DB.settings.lastEvtD);
+    nd.forEach(k=>{ if(shouldNotify(events[k]))showNotif(events[k]); });
+    if(nd.length)DB.settings.lastEvtD=dk[dk.length-1];
+  }
   if(first){ DB.settings.lastEvt=keys.length?keys[keys.length-1]:'0'; return; } // 최초 접속: 과거 알림 생략
   const news=keys.filter(k=>k>DB.settings.lastEvt);
   news.forEach(k=>{ if(shouldNotify(events[k]))showNotif(events[k]); });
   if(news.length)DB.settings.lastEvt=keys[keys.length-1];
-  // 이벤트 300개 초과 시 오래된 것 정리 (관리자 기기)
-  if(cloudCfg().role==='admin'&&keys.length>300){
-    const keep={}; keys.slice(-150).forEach(k=>keep[k]=events[k]);
-    cfetch('/events',{method:'PUT',body:JSON.stringify(keep)}).catch(()=>{});
+  // 이벤트가 200개를 넘으면 오래된 것 정리 (관리자 기기) — 시각 순 · 지울 것만 null 로(PATCH).
+  // 통째 PUT 은 이 방 값을 읽은 뒤 올라온 알림까지 지웠다. 200(예전 판은 300)부터 — 배포 직후 옛 판 기기가 정리하며 'd…' 알림부터 지우지 않게
+  if(cloudCfg().role==='admin'&&all.length>200){
+    const byTs=all.slice().sort((a,b)=>((events[a]||{}).ts||0)-((events[b]||{}).ts||0));
+    const del={}; byTs.slice(0,byTs.length-150).forEach(k=>{ del[k]=null; });
+    cfetch('/events',{method:'PATCH',body:JSON.stringify(del)}).catch(()=>{});
   }
 }
 /* ================== 비품 신청 (2026-11-12) ==================
@@ -4865,6 +4969,7 @@ async function supUp(id,loud){ // 이 기기에서 만든 신청 하나를 클�
     if(x.ok){ body.ok=x.ok; body.by=x.by||''; }
     if(x.del)body.del=x.del;               // 올라가기 전에 확인·취소한 것 — 표시째 올린다
     await cfetch('/supplies/items/'+id,{method:'PATCH',body:JSON.stringify(body)});
+    if(body.ok&&DB.supFlagP&&DB.supFlagP[id]){ delete DB.supFlagP[id]; lsSave(); setTimeout(evOutFlush,0); }
     supArrived(id,x);
     if(loud)toast('신청했어요 — 관리자에게 알렸습니다');
   }catch(e){
@@ -4885,7 +4990,7 @@ function supArrived(id,x){ // 클라우드에 올라간 것이 확인됨 → 처
 }
 async function supFlag(id,f){ // 확인·취소 표시만 올린다 (그 항목에만 PATCH)
   if(!cloudOn()||supFlagBad.has(id))return;
-  try{ await cfetch('/supplies/items/'+id,{method:'PATCH',body:JSON.stringify(f)}); }
+  try{ await cfetch('/supplies/items/'+id,{method:'PATCH',body:JSON.stringify(f)}); if(f.ok&&DB.supFlagP&&DB.supFlagP[id]){ delete DB.supFlagP[id]; lsSave(); setTimeout(evOutFlush,0); } }
   catch(e){
     if(isRejected(e)){
       supFlagBad.add(id); const x=suppliesDB().items[id]||{};
@@ -4900,6 +5005,8 @@ function supOk(id){
   const me=supMe();
   x.ok=Date.now(); x.by=me?emp(me).name:'관리자';
   save(); renderSup(); toast('확인했습니다 — 목록에서 뺐어요');
+  if(cloudOn()){ DB.supFlagP=DB.supFlagP||{}; DB.supFlagP[id]=1; lsSave(); }   // 확인 표시를 올리는 중 — 올라가야 알린다
+  notifyEmp('dc',x.e,`📦 신청한 비품 ‘${x.nm}’을(를) 관리자가 확인했습니다`,{sup:id});   // 확인 표시가 올라간 뒤
   if(supOutbox()[id])supUp(id); else supFlag(id,{ok:x.ok,by:x.by});
 }
 function supDel(id){
@@ -4920,6 +5027,7 @@ function supMergeCloud(cl){
     if(!x)return;
     const c=ci[id];
     if(!c){ if(O[id]===1||O[id]===3)supUp(id); return; }    // 아직 못 올린 내 신청 → 다시 올린다
+    if(c.ok&&DB.supFlagP&&DB.supFlagP[id])delete DB.supFlagP[id];   // 서버에 확인 표시가 있다
     const f={};                                              // 내 쪽에만 있는 확인·취소 표시 → 올린다
     if(x.ok&&!c.ok){ f.ok=x.ok; f.by=x.by||''; }
     if(x.del&&!c.del)f.del=x.del;
@@ -4937,6 +5045,557 @@ function supMergeCloud(cl){
       .slice(0,20).forEach(([id])=>{ delete S.items[id]; cfetch('/supplies/items/'+id,{method:'DELETE'}).catch(()=>{}); });
   }
 }
+/* ================== 결정 알림 (대표님 2026-12-01) ==================
+   "승인을 했을 경우에 그 신청한 사람한테 알림이 갈 수 있도록"
+   관리자가 승인·반려·시간 조정을 하면 /events 에 k:'dc'(받는 사람 to)를 남긴다 — 관리자 ntfy 로는 보내지 않는다.
+   ① 그 직원 앱이 열려 있으면 바로 화면 알림(handleEvents · shouldNotify) ② 회사 PC 알림_감시.py 가 그 직원 폰으로 웹푸시
+   새 업무(tk)도 같은 길로 그 직원에게, 새 공지(nt)는 직원 모두에게 간다. */
+/* 알림 대기열 (2026-12-01 검토) — 알림은 그 결정·공지·업무가 서버에 올라간 뒤에만 보낸다
+   · 연차 서랍 항목에 묶인 알림(lv): 그 항목이 전송 대기열을 빠져나오고, 기기 값이 그 결정 그대로일 때 — 그사이 직원이 취소했거나
+     다른 기기의 결정을 받았으면(서버 값을 따름) 보내지 않는다
+   · 공지·업무에 묶인 알림(col): 그 항목이 다 올라간 뒤 — 서버가 거부하면(보안규칙 전) 보내지 않고 기다린다
+   · 출퇴근 기록에 묶인 알림(rec): 그 기록이 다 올라간 뒤
+   · 인터넷 문제로 못 보내면 기기에 남겨(DB.evOut) 동기화 때마다 다시 · 3일이 지나면 버린다
+   · 열쇠는 'd…' — 예전 판 앱(열쇠 'e…'만 본다)은 이 알림을 띄우지 않는다(배포 직후 옛 판 기기가 동료에게 띄우던 것).
+     보내는 순간의 시각을 열쇠·ts 로 쓴다 — 늦게 보낸 알림이 회사 PC 감시의 '마지막으로 본 시각'에 걸려 빠지지 않게 */
+function evOut(){ if(!Array.isArray(DB.evOut))DB.evOut=[]; return DB.evOut; }
+function evQueue(ev,link,nf){ const q={ev:ev,link:link||null,at:Date.now(),rnd:Math.random().toString(36).slice(2,6)}; if(nf)q.nf=1; evOut().push(q); lsSave(); setTimeout(evOutFlush,0); }   // nf: 올라간 뒤 관리자 ntfy 로도
+function evLvOk(L){ const x=leavesDB().items[L.lv]; if(!x)return 'drop'; if(lvPending(L.lv)||x.sendErr)return 'wait';
+  return (!!x.del!==!!L.del||(L.st!=null&&(x.st||'')!==L.st)||(L.m!=null&&otItemMin(x)!==L.m))?'drop':'send'; }
+function evLvs(L){ // [전부 승인] 묶음 — 다 올라갈 때까지 기다리고, 서버가 거부한 것·그사이 바뀐 것은 빼고, 남은 것으로 보낼 때 문장을 만든다
+  const r=L.lvs.map(m=>{ const x=leavesDB().items[m.lv]; return (x&&x.sendErr&&!lvPending(m.lv))?'drop':evLvOk(m); });
+  if(r.includes('wait'))return {st:'wait'};
+  const ok=L.lvs.filter((m,i)=>r[i]==='send');
+  if(!ok.length)return {st:'drop'};
+  const a=ok.filter(m=>m.st!=='x').length, n=ok.length-a;
+  return {st:'send',t:ok.length===1?String(ok[0].tx||''):`🔔 신청 ${ok.length}건이 처리되었습니다 (승인 ${a}${n?` · 반려 ${n}`:''}) — [🌴 연차] 탭에서 확인하세요`};
+}
+function evColOk(L){ const x=colDB(L.col)[L.id]; if(!x)return 'drop'; if(colOut(L.col)[L.id])return 'wait';
+  if(L.del!=null&&!!x.del!==!!L.del)return 'drop';
+  if(L.nw)return 'send';   // 새 공지·업무 — 올라가기 전에 고칠 수 있는 사람은 올린 사람뿐이다. 문장은 보낼 때 지금 값으로
+  return Object.keys(L.v||{}).every(k=>colNv(x[k])===colNv(L.v[k]))?'send':'drop'; }   // 고침 알림 — 알림이 말하는 값(제목·마감·끝냄)이 그대로 남았을 때만
+function evRecOk(L){ // 출퇴근 기록의 결정 — 올라간 뒤 서버의 그 기록을 읽어 확인한다(evOutFlush 'check')
+  return ((DB.pending||[]).some(p=>p.d===L.d&&p.e===L.e)||(DB.recHold&&DB.recHold[L.d+'|'+L.e]))?'wait':'check';
+}
+function evRecMatch(L,cur){ const J=v=>JSON.stringify(v==null?null:v); return !!cur&&typeof cur==='object'&&Object.keys(L.f||{}).every(f=>J(cur[f])===J(L.f[f])); }
+function evSupOk(L){ const x=suppliesDB().items[L.sup]; if(!x||x.del||!x.ok||supFlagBad.has(L.sup))return 'drop';
+  return (supOutbox()[L.sup]||(DB.supFlagP&&DB.supFlagP[L.sup]))?'wait':'send'; }   // 확인 표시가 올라갈 때까지
+function evReady(q){
+  const L=q.link; if(Date.now()-(q.at||0)>3*864e5)return 'drop';
+  if(!L)return 'send';
+  if(L.lv)return evLvOk(L);
+  if(L.lvs)return evLvs(L).st;
+  if(L.col)return evColOk(L);
+  if(L.rec)return evRecOk(L);
+  if(L.sup)return evSupOk(L);
+  return 'send';
+}
+let evBusy=false, evAgain=false;
+async function evOutFlush(){
+  if(!cloudOn())return;
+  if(evBusy){ evAgain=true; return; }   // 보내는 중에 새로 준비된 것 — 끝나고 한 번 더
+  evBusy=true; evAgain=false;
+  try{
+    const done=new Set();
+    for(const q of evOut().slice()){
+      const r=evReady(q);
+      if(r==='drop'){ done.add(q); continue; }
+      if(r==='wait')continue;
+      if(r==='check'){   // 기록 결정 — 서버의 지금 값이 그 결정 그대로일 때만(그사이 다른 관리자가 바꿨으면 버린다)
+        let cur; try{ cur=await cfetch('/recs/'+q.link.d+'/'+q.link.e); }catch(e){ continue; }
+        if(!evRecMatch(q.link,cur)){ done.add(q); continue; } }
+      if(q.key){   // 앞서 보내다 끊겼다 — 올라갔으면 끝, 아니면 새 열쇠·새 시각으로(옛 시각이면 폰·회사 PC 가 '이미 본 것'으로 건너뛴다)
+        let ex; try{ ex=await cfetch('/events/'+q.key); }catch(e){ continue; }
+        if(ex){ done.add(q); if(q.nf)sendNtfy(evText(q.ev)); continue; }
+        q.key=null;
+      }
+      if(q.link&&q.link.col&&q.link.nw){ const x=colDB(q.link.col)[q.link.id];   // 새 공지·업무 — 지금 제목·마감으로
+        if(x)q.ev=Object.assign({},q.ev,{t:safeTxt(q.link.col==='board'?`${BD_CAT[x.c]||BD_CAT.n} ${x.ti}`:x.ti+(x.due?` — ${bdDot(x.due)}까지`:''),200)}); }
+      if(q.link&&q.link.lvs){ const b=evLvs(q.link); if(b.st!=='send'){ if(b.st==='drop')done.add(q); continue; } q.ev=Object.assign({},q.ev,{t:safeTxt(b.t,200)}); }
+      const ts=Date.now(); q.key='d'+ts+q.rnd; q.ev=Object.assign({},q.ev,{ts:ts}); lsSave();
+      try{ await cfetch('/events/'+q.key,{method:'PUT',body:JSON.stringify(q.ev)}); done.add(q); if(q.nf)sendNtfy(evText(q.ev)); }
+      catch(e){ if(isRejected(e))done.add(q); }
+    }
+    if(done.size){ DB.evOut=evOut().filter(q=>!done.has(q)); lsSave(); }
+  } finally { evBusy=false; if(evAgain){ evAgain=false; setTimeout(evOutFlush,0); } }
+}
+function notifyEmp(kind,empId,txt,link){
+  if(!cloudOn()||!safeId(empId))return;
+  const e=emp(empId); if(!e)return;
+  evQueue({k:kind,i:empId,to:empId,n:e.name,t:safeTxt(String(txt||''),200),d:todayStr(),ts:Date.now(),r:'a'},link);
+}
+function notifyAll(kind,txt,link){ if(!cloudOn())return; evQueue({k:kind,i:'_all',to:'_all',n:'관리자',t:safeTxt(String(txt||''),200),d:todayStr(),ts:Date.now(),r:'a'},link); }
+function notifyAdmin(kind,empId,txt,link){ if(!cloudOn())return; const e=emp(empId); if(!e)return; evQueue({k:kind,i:empId,n:e.name,t:safeTxt(String(txt||''),200),d:todayStr(),ts:Date.now(),r:'a'},link,true); }   // 관리자 ntfy 에도 — 문장에 내용은 없다
+function decDay(x){ const ds=String(x.d), d=new Date(ds+'T00:00:00'); return `${ds.slice(5).replace('-','.')}(${DAYNM[d.getDay()]})`; }
+function decWhat(x){ return x.k==='ot'?`야근 ${fmtHM(otItemMin(x))}`:x.k?(REQ_NM[x.k]||'신청'):(LEAVE_NM[x.t]||'연차'); }
+function decText(x,v){ return v==='ok'?`✅ ${decDay(x)} ${decWhat(x)} 신청이 승인되었습니다`:`✗ ${decDay(x)} ${decWhat(x)} 신청이 반려되었습니다`; }
+function histRefresh(){ try{ if(document.getElementById('mdHist').classList.contains('on'))renderHist(); }catch(e){} }
+
+/* ── 관리자: 야근 시간을 골라 승인 (대표님 2026-12-01 "관리자는 야근 시간을 따로 조정할 수 있는 기능") ──
+   승인 대기 목록 · 기록 창 · 월별 신청 내역에서 시간을 고른 뒤 [승인]. 처음 신청한 시간은 om 에 남긴다(내역에 '신청 N → 승인 M'). */
+function otPick(id,v){ (window._otPick=window._otPick||{})[id]=+v; }   // 고른 야근 시간 — 동기화로 화면을 다시 그려도 그대로 (2026-12-01 검토)
+function otPicked(id,def){ const p=(window._otPick||{})[id], x=leavesDB().items[id]; return (x&&x.st==='w'&&otItemMinOk(p))?p:def; }
+function otMinOpts(cur){ let s=''; for(let m=OT_STEP;m<=OT_MAXM;m+=OT_STEP)s+=`<option value="${m}"${m===cur?' selected':''}>${fmtHM(m)}</option>`; return s; }
+function otApproveSel(id,selId){ const el=document.getElementById(selId); otApproveAdj(id,el?el.value:''); }
+function otSetMin(x,m){ // 야근 시간 바꾸기 — 시작은 그대로 끝만, 처음 신청한 시간은 om 에 (같아지면 지운다)
+  const om=otItemMin(x); if(m===om)return false;
+  const e=emp(x.e);
+  if(e){ const ea=otT1Abs(e,x), s0=(ea!=null&&om)?ea-om:schedEndAbs(e)+(x.dn===1?OT_MEAL:0); x.t1=otHM(s0+m); }
+  if(x.om==null)x.om=om; if(x.om===m)delete x.om;
+  x.m=m; return true;
+}
+function otApproveAdj(id,v){
+  if(!canManage()||!adminOK){ toast('관리자만 할 수 있습니다'); return; }
+  const x=leavesDB().items[id]; if(!x||x.k!=='ot')return;
+  if(x.del){ toast('직원이 취소한 신청입니다'); return; }
+  if(x.sendErr){ toast('이 항목은 서버가 거부했습니다 — 화면 위 빨간 띠의 [다시 보내기]를 눌러 주세요'); return; }
+  const om=otItemMin(x), m=(v===''||v==null)?om:+v;
+  if(!otItemMinOk(m)){ toast('30분 단위로 골라 주세요'); return; }
+  if(m===om){ lvApprove(id); if(document.getElementById('mdRec').classList.contains('on'))openRec(recEmpId,recDate); try{ recRerender(); }catch(e){} return; }
+  otSetMin(x,m); delete x.st; x.ts=Date.now(); save(); queueLeave(id);
+  const nm=(emp(x.e)||{}).name||'', asked=x.om!=null?x.om:om;
+  notifyEmp('dc',x.e,`✅ ${decDay(x)} 야근이 ${fmtHM(m)}(으)로 승인되었습니다 (신청 ${fmtHM(asked)})`,{lv:id,st:'',m:m});
+  toast(`${nm}님 ${x.d} 야근 ${fmtHM(m)} 승인 (신청 ${fmtHM(asked)})`);
+  try{ renderLeave(); }catch(err){} try{ recRerender(); }catch(err){} histRefresh();
+  if(document.getElementById('mdRec').classList.contains('on'))openRec(recEmpId,recDate);
+}
+
+/* ================== 월별 신청 내역 (관리자 · 대표님 2026-12-01) ==================
+   "관리자에게는 월별로 어떤 직원이 어떤 신청을 했고 승인됐는지 반려됐는지 확인할 수 있는 페이지"
+   연차·반차·야근·그 밖의 신청(취소 포함)과 지각 정정 신고 — 직원별로, 상태(대기·승인·반려·취소)와 함께.
+   대기 건은 여기서 바로 승인·반려, 야근은 시간을 골라 승인하거나 승인한 시간을 고친다. */
+const HIST_ST={w:['man','대기'],ok:['ok','승인'],x:['abs','반려'],del:['hol','취소']};
+function openHist(){
+  if(!canManage()||!adminOK){ toast('관리자 기기에서 관리자 비밀번호를 넣은 뒤 볼 수 있습니다'); return; }
+  const t=todayStr(); window._hist=window._hist||{y:+t.slice(0,4),m:+t.slice(5,7)-1};
+  const es=document.getElementById('histEmp'), cur=es.value||'';
+  es.innerHTML='<option value="">전체 직원</option>'+DB.employees.map(e=>`<option value="${esc(e.id)}"${e.id===cur?' selected':''}>${esc(e.name)}${e.leaveDate?' (퇴사)':''}</option>`).join('');
+  renderHist(); openM('mdHist');
+}
+function histMove(d){ const h=window._hist||bdYM(), t=new Date(h.y,h.m+d,1); window._hist={y:t.getFullYear(),m:t.getMonth()}; renderHist(); }
+function histRows(y,m){ // 그 달 신청 — 연차 서랍의 모든 항목(취소 포함) + 지각 정정 신고(출퇴근 기록의 rin)
+  const a=fmtD(new Date(y,m,1)), b=fmtD(new Date(y,m+1,0)), o=[], it=leavesDB().items;
+  for(const id in it){ const x=it[id]; if(!x||!safeId(x.e)||!safeDate(x.d)||x.d<a||x.d>b)continue;
+    const gen=!x.k&&typeof x.memo==='string'&&/ 신청 → (오전|오후) 반차$/.test(x.memo)&&Object.values(it).some(y=>y&&y.half&&y.e===x.e&&y.d===x.d);   // [반차로]가 만든 연차 — 그 신청과 같은 한 건
+    o.push({id,x,e:x.e,d:x.d,kind:x.k?(x.k==='ot'?'ot':'rq'):'lv',st:x.del?'del':x.st==='w'?'w':x.st==='x'?'x':'ok',gen:gen}); }
+  Object.entries(DB.records||{}).forEach(([d,row])=>{ if(!safeDate(d)||d<a||d>b||!row||typeof row!=='object')return;
+    Object.entries(row).forEach(([eid,r])=>{ if(safeId(eid)&&r&&typeof r.rin==='string'&&safeHM(r.rin))o.push({e:eid,d,kind:'rp',st:r.rok===1?'ok':r.rok===0?'x':'w',r}); }); });
+  return o.sort((p,q)=>p.d<q.d?-1:p.d>q.d?1:0);
+}
+function histLine(o){ // 한 줄 — 무엇을 · 상태 · 고칠 단추
+  const x=o.x, e=emp(o.e), sb=HIST_ST[o.st], adm=canManage()&&adminOK, bs='padding:6px 10px;font-size:12px;';
+  let what='', tags='', memo='', act='';
+  if(o.kind==='rp'){ what=o.st==='ok'?`🕐 지각 정정 — 출근 ${esc(o.r.rin)}(으)로 정정됨`:`🕐 지각 정정 — 찍은 ${esc(o.r.in||'')} → 실제 ${esc(o.r.rin)}`; memo=o.r.rmemo||'';
+    if(adm)act=`<button class="btn ghost" style="${bs}" onclick="closeM('mdHist');openRec('${o.e}','${o.d}')">기록 창</button>`; }
+  else if(o.kind==='lv'){ what=`🌴 ${esc(LEAVE_NM[x.t]||'연차')}`; memo=x.memo||''; if(o.gen)tags=' <span class="tag leave">신청을 반차로 처리 — 위 신청과 한 건</span>'; }
+  else if(o.kind==='ot'){ const m=otItemMin(x);
+    what=`🌙 야근 <b>${fmtHM(m)}</b>${e?` (${otItemSpan(e,x)})`:''}`;
+    tags=(x.om!=null&&x.om!==m?` <span class="tag early">신청 ${fmtHM(x.om)} → ${fmtHM(m)}</span>`:'')+(x.ext?' <span class="tag man">⏱ 연장</span>':'')+otDnTag(x)+(x.af?' <span class="tag man">퇴근 뒤 신청</span>':'')+(x.by==='dev'?' <span class="tag man">관리자·공용 기기</span>':'');
+    memo=x.memo||'';
+    if(adm&&o.st==='w')act=`<select id="hm_${o.id}" onchange="otPick('${o.id}',this.value)" style="width:auto;padding:6px 8px;font-size:12.5px;">${otMinOpts(otPicked(o.id,m))}</select><button class="btn p" style="${bs}" onclick="otApproveSel('${o.id}','hm_${o.id}')">승인</button><button class="btn ghost" style="${bs}" onclick="lvRejectOne('${o.id}')">반려</button>`;
+    else if(adm&&o.st==='ok')act=`<select style="width:auto;padding:6px 8px;font-size:12.5px;" onchange="otItemAct('${o.id}','min',this.value)">${otMinOpts(m)}</select><button class="btn ghost" style="${bs}" onclick="otItemAct('${o.id}','no')">승인 취소</button>`; }
+  else { what=`${REQ_ICO[x.k]||'✋'} ${esc(REQ_NM[x.k]||'신청')}${esc(lvWhen(x))}`; memo=x.memo||''; if(x.half)tags=' <span class="tag leave">반차로 처리</span>'; }
+  if(adm&&o.st==='w'&&o.kind!=='ot'&&o.kind!=='rp')act=((x.k==='early'||x.k==='late')?`<button class="btn y" style="${bs}" onclick="lvToHalf('${o.id}')">${x.k==='early'?'오후':'오전'} 반차로</button>`:'')
+    +`<button class="btn p" style="${bs}" onclick="lvApprove('${o.id}')">승인</button><button class="btn ghost" style="${bs}" onclick="lvRejectOne('${o.id}')">반려</button>`;
+  return `<div class="bd-item"${o.st==='del'?' style="opacity:.55;"':''}><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;">
+    <div style="min-width:0;font-size:13.5px;"><b>${decDay({d:o.d})}</b> ${what}${tags}${memo?`<div class="muted" style="font-size:11.5px;">${esc(memo)}</div>`:''}</div>
+    <span class="tag ${sb[0]}" style="flex-shrink:0;">${sb[1]}</span></div>${act?`<div class="row" style="margin-top:6px;gap:6px;flex-wrap:wrap;justify-content:flex-end;">${act}</div>`:''}</div>`;
+}
+function renderHist(){
+  const h=window._hist||bdYM(), lb=document.getElementById('histLabel'), box=document.getElementById('histBody'); if(!box)return;
+  if(lb)lb.textContent=`${h.y}년 ${h.m+1}월`;
+  const fe=document.getElementById('histEmp').value||'', fk=document.getElementById('histKind').value||'', fs=document.getElementById('histSt').value||'';
+  const rows=histRows(h.y,h.m).filter(r=>(!fe||r.e===fe)&&(!fk||r.kind===fk)&&(!fs||r.st===fs));
+  if(!rows.length){ box.innerHTML='<div class="card"><div class="muted">이 달에 조건에 맞는 신청이 없습니다.</div></div>'; return; }
+  const by=Object.create(null); rows.forEach(r=>{ (by[r.e]=by[r.e]||[]).push(r); });
+  const ids=Object.keys(by).sort((p,q)=>((emp(p)||{}).name||p).localeCompare((emp(q)||{}).name||q));
+  const hp=new Set(rows.filter(r=>r.x&&r.x.half).map(r=>r.e+'|'+r.d)), one=r=>!(r.gen&&hp.has(r.e+'|'+r.d));   // 짝 신청이 고르기에 걸러졌으면 반차를 센다
+  const cnt=rows.filter(one), all={w:0,ok:0,x:0,del:0}; cnt.forEach(r=>all[r.st]++);
+  let s=`<div class="card" style="background:var(--purple);color:#fff;padding:14px;"><div style="font-size:13px;opacity:.85;">📋 ${h.m+1}월 신청 ${cnt.length}건</div>
+    <div style="font-size:17px;font-weight:800;margin-top:3px;">승인 ${all.ok} · 반려 ${all.x} · 대기 ${all.w}${all.del?` · 취소 ${all.del}`:''}</div></div>`;
+  ids.forEach(id=>{ const L=by[id], c={w:0,ok:0,x:0,del:0}, LN=L.filter(one); LN.forEach(r=>c[r.st]++);
+    const otm=L.filter(r=>r.kind==='ot'&&r.st==='ok').reduce((t,r)=>t+otItemMin(r.x),0), lvd=L.filter(r=>r.kind==='lv'&&r.st==='ok').reduce((t,r)=>t+leaveDays(r.x),0);
+    s+=`<div class="card"><div style="font-weight:800;">${esc((emp(id)||{}).name||'(지운 직원)')} <span class="muted" style="font-weight:400;">신청 ${LN.length} · 승인 ${c.ok} · 반려 ${c.x} · 대기 ${c.w}${c.del?` · 취소 ${c.del}`:''}</span></div>`
+      +((otm||lvd)?`<div class="muted" style="margin:2px 0 4px;">승인된 야근 ${fmtHM(otm)}${lvd?` · 승인된 연차 ${num1(lvd)}일`:''}</div>`:'')
+      +L.map(histLine).join('')+'</div>'; });
+  box.innerHTML=s;
+}
+
+/* ================== 공지 · 일정 · 업무 (대표님 2026-12-01) ==================
+   "회의 주제에 대해 이야기한 것이 공지로 떠 있고" · "다 같이 볼 수 있는 달력 — 누가 언제 쉬고 누가 뭐 하고" ·
+   "이번 달 또는 이번 주 해야 할 일들, 알아야 할 일들, 공지사항" · "본인에게 주어진 주문과 임무 — 본인만 볼 수 있게" ·
+   "관리자에게는 각각에게 준 것과 전체 공지가 다 보여야"
+   클라우드: /board/items/<b…> = {c:'n'공지|'m'회의|'td'할 일|'k'알아둘 일, ti 제목, tx 내용, d1·d2 날짜, pin, by, ts, del}
+             /tasks/items/<t…> = {e 직원, ti 업무, tx 내용, due 언제까지, st:'d' 끝냄, dt 끝낸 시각, nt 직원 한마디, by, ts, del}
+   - 항목 하나씩 올린다(새 항목은 통째, 고친 것은 바꾼 칸만 PATCH) — 관리자가 고치는 칸과 직원이 바꾸는 칸(끝냄·한마디)이 서로를 덮지 않는다.
+   - 못 올린 칸은 기기에 남겨 두고(DB.colOut) 동기화 때마다 다시 올린다. 서버가 거부하면(보안규칙에 칸이 없을 때) 빨간 띠.
+   - 달력에는 승인된 연차·반차·야근·그 밖의 신청을 이름과 종류만 보인다(사유·작업 내용은 보이지 않는다).
+   - 업무는 직원 폰에는 본인 것만, 관리자(비밀번호를 넣은 기기)에게는 전부 보인다. 공용 기기에는 업무를 보이지 않는다.
+     ※ 방 주소를 아는 사람은 클라우드 값을 읽을 수 있다 — 출퇴근 기록과 같은 수준(보안규칙 안내문 참고). */
+const BD_CAT={n:'📢 공지',m:'🗣 회의',td:'✅ 할 일',k:'💡 알아둘 일'};
+const COL={board:{path:'/board/items/',re:/^b[a-z0-9]{6,30}$/},tasks:{path:'/tasks/items/',re:/^t[a-z0-9]{6,30}$/}};
+function colDB(c){ DB[c]=DB[c]||{}; DB[c].items=DB[c].items||{}; return DB[c].items; }
+function realDate(s){ if(!safeDate(s))return false; const d=new Date(s+'T00:00:00'); return !isNaN(d)&&fmtD(d)===s; }   // 2026-13-40 같은 날짜는 받지 않는다
+function colOut(c){ DB.colOut=DB.colOut||{}; DB.colOut[c]=DB.colOut[c]||{}; return DB.colOut[c]; }
+function boardClean(id,x){ // 클라우드 값은 믿지 않는다 — 정해진 칸·모양만
+  if(!(typeof id==='string'&&COL.board.re.test(id)&&x&&typeof x==='object'&&!Array.isArray(x)))return null;
+  const ti=safeTxt(x.ti,60).trim(), ts=safeNum(x.ts,0,1e15); if(!ti||ts==null)return null;
+  const o={c:(typeof x.c==='string'&&Object.prototype.hasOwnProperty.call(BD_CAT,x.c))?x.c:'n',ti,ts};
+  const tx=safeTxt(x.tx,2000); if(tx)o.tx=tx;
+  if(realDate(x.d1))o.d1=x.d1; if(realDate(x.d2)&&(!o.d1||x.d2>=o.d1))o.d2=x.d2;
+  if(x.pin===1)o.pin=1;
+  const at=safeNum(x.at,1,1e15); if(at!=null)o.at=at;   // 처음 올린 때 — 고쳐도 바뀌지 않는다
+  const by=safeTxt(x.by,40); if(by)o.by=by;
+  const del=safeNum(x.del,1,1e15); if(del!=null)o.del=del;
+  return o;
+}
+function taskClean(id,x){
+  if(!(typeof id==='string'&&COL.tasks.re.test(id)&&x&&typeof x==='object'&&!Array.isArray(x)))return null;
+  if(!safeId(x.e))return null;
+  const ti=safeTxt(x.ti,80).trim(), ts=safeNum(x.ts,0,1e15); if(!ti||ts==null)return null;
+  const o={e:x.e,ti,ts};
+  const tx=safeTxt(x.tx,1000); if(tx)o.tx=tx;
+  if(realDate(x.due))o.due=x.due;
+  if(x.st==='d'){ o.st='d'; const dt=safeNum(x.dt,1,1e15); if(dt!=null)o.dt=dt; }
+  const nt=safeTxt(x.nt,200); if(nt)o.nt=nt;
+  const by=safeTxt(x.by,40); if(by)o.by=by;
+  const del=safeNum(x.del,1,1e15); if(del!=null)o.del=del;
+  return o;
+}
+function colClean(c,id,x){ return c==='board'?boardClean(id,x):taskClean(id,x); }
+const colBusy=new Set();
+function colMine(c){ window._colMine=window._colMine||{}; return window._colMine[c]=window._colMine[c]||new Set(); }   // 이번에 이 기기가 올린 항목
+function colKnown(c,id){ if(colMine(c).has(id))return true; const s=(window._colSeen||{})[c]; return !!s&&s.ids.has(id)&&Date.now()-s.at<600000; }   // 10분 안에 읽은 서버에 있다
+function colAck(c){ window._colAck=window._colAck||{}; window._colAck[c]=window._colAck[c]||{}; return window._colAck[c]; }   // 방금 올라간 칸 {id:{칸:{v,t}}} (2분) — 그보다 먼저 읽기 시작한 방 값이 덮지 못하게
+function colBase(c,id,x){ const v=x?colClean(c,id,Object.assign({},x)):null; return v||{}; }   // 바탕은 서버 모양(검사한 모양)으로 — '아직 안 끝났어요'의 날값과 견주지 않게
+function colSet(c,id,f,isNew){ // 이 기기에서 바꾼 칸 — 바로 화면에 반영하고 올린다
+  const it=colDB(c), prev=it[id]||{}, pb=isNew?{}:colBase(c,id,prev);
+  it[id]=Object.assign({},isNew?{}:prev,f);
+  const O=colOut(c), p=O[id]||{f:{},b:{}}; p.b=p.b||{};
+  Object.keys(f).forEach(k=>{ if(!(k in p.f))p.b[k]=(pb[k]===undefined?null:pb[k]); });   // 바탕 = 고치기 전 값(마지막으로 받은 서버 값)
+  Object.assign(p.f,f); if(isNew)p.nw=1; delete p.bad; delete p.badAt; O[id]=p;
+  save(); colFlush(c);
+}
+function colNv(v){ return (v===undefined||v===null||v===''||v===0)?'':JSON.stringify(v); }   // 빈 값끼리는 같게 본다(서버는 빈 칸을 지운다)
+async function colFlush(c){
+  if(!cloudOn())return;
+  const O=colOut(c), it=colDB(c);
+  for(const id of Object.keys(O)){
+    const p=O[id]; if(!p||colBusy.has(c+id))continue;
+    if(p.bad&&Date.now()-(p.badAt||0)<600000)continue;    // 거부된 것은 10분마다 다시(보안규칙을 바꾼 뒤 저절로 올라가게)
+    if(!COL[c].re.test(id)){ delete O[id]; continue; }
+    if(!p.nw&&!colKnown(c,id))continue;                   // 서버에 있는지 모른다(연 뒤 아직 못 읽음 · 오래된 방 값) 또는 없다(지워짐) — 고친 칸만 보내면 빈 항목이 되살아나거나 거부된다. 병합 뒤에
+    colBusy.add(c+id);
+    const nw=!!p.nw, sent=nw?Object.assign({},it[id]||{}):Object.assign({},p.f);
+    try{
+      if(nw&&!it[id]){ delete O[id]; continue; }
+      p.s=p.s||{}; Object.keys(sent).forEach(k=>{ const a=p.s[k]||[], v=colNv(sent[k]); if(!a.includes(v))a.push(v); p.s[k]=a.slice(-20); });   // 보낸 적 있는 값(겹치지 않게) — 답이 끊겨도 서버에 그 값이 있으면 내 것
+      p.sa=Date.now(); lsSave();
+      await cfetch(COL[c].path+id,{method:'PATCH',body:JSON.stringify(sent)});   // 새 항목도 PATCH — 통째 PUT 은 그사이 다른 기기가 붙인 칸(직원의 '끝냄')을 지웠다
+      const A=colAck(c), now=Date.now(); A[id]=A[id]||{}; Object.keys(sent).forEach(k=>{ A[id][k]={v:sent[k],t:now}; });
+      colMine(c).add(id);
+      const q=O[id];   // 보내는 동안 또 바꿨으면 그 칸은 남겨 다시 보낸다 — 바탕은 방금 보낸 값(서버가 이제 그 값이다)
+      if(q){ let more=false; q.b=q.b||{};
+        Object.keys(q.f).forEach(k=>{
+          if(!(k in sent)){ more=true; return; }
+          if(JSON.stringify(q.f[k])===JSON.stringify(sent[k])){ delete q.f[k]; delete q.b[k]; if(q.s)delete q.s[k]; }
+          else { q.b[k]=sent[k]===undefined?null:sent[k]; more=true; } });
+        if(nw)delete q.nw; delete q.bad; delete q.badAt;
+        if(!Object.keys(q.f).length)delete O[id]; else if(more)setTimeout(()=>colFlush(c),0); }
+      lsSave();
+    }catch(e){
+      if(isRejected(e)){ const q=O[id]; if(q){ q.bad=1; q.badAt=Date.now(); } lsSave();
+        failNote(c==='board'?'공지':'업무','(보안규칙 새 판 필요)',safeTxt((it[id]&&it[id].ti)||id,30),String(e.message||'')); }
+    } finally { colBusy.delete(c+id); }
+  }
+  evOutFlush();
+}
+function colMerge(c,cl,since){ // 클라우드 우선 — 못 올린 내 칸은 그 위에(그사이 다른 기기가 바꾼 칸은 서버를 따른다)
+  const raw=(cl&&typeof cl==='object'&&cl.items&&typeof cl.items==='object')?cl.items:{};
+  const ci={}; let bad=0;
+  Object.entries(raw).forEach(([id,x])=>{ const v=colClean(c,id,x); if(v)ci[id]=v; else bad++; });
+  if(bad)console.warn('모양이 이상한 '+c+' 항목 무시',bad);   // 화면·onclick 에 넣지 않는다
+  const A=colAck(c), now=Date.now();
+  const lateK=(id,k)=>!!(since!=null&&A[id]&&A[id][k]&&A[id][k].t>=since);   // 읽기 시작한 뒤에 올라간 칸 — 이 방 값에는 없을 수 있다
+  Object.keys(A).forEach(id=>{ const a=A[id];
+    Object.keys(a).forEach(k=>{ if(now-a[k].t>120000)delete a[k]; });
+    if(!Object.keys(a).length){ delete A[id]; return; }
+    const lf={}; Object.keys(a).forEach(k=>{ if(lateK(id,k))lf[k]=a[k].v; });
+    if(!Object.keys(lf).length)return;
+    const v=colClean(c,id,Object.assign({},ci[id]||{},lf)); if(v)ci[id]=v; });   // 읽기 시작한 뒤에 올라간 칸만 덧씌운다(그 앞에 올라간 칸은 방 값에 이미 있다)
+  const O=colOut(c), it=colDB(c);
+  Object.entries(O).forEach(([id,p])=>{ if(!p)return; p.b=p.b||{};
+    const s=ci[id], lateAny=!!A[id]&&Object.keys(A[id]).some(k=>lateK(id,k));
+    const hold=colBusy.has(c+id)||(since!=null&&(p.sa||0)>=since);   // 보내는 중이거나, 이 방 값을 읽기 시작한 뒤에 보냈다 — 이 방 값으로는 정리하지 않는다(내 값만 보이게)
+    if(!s){ if((p.nw||hold)&&it[id])ci[id]=Object.assign({},it[id]); else if(!lateAny)delete O[id]; return; }
+    if(p.nw)delete p.nw;                                  // 서버에 있다 — 이제 바뀐 칸만
+    if(hold){ Object.keys(p.f).forEach(k=>{ s[k]=p.f[k]; }); return; }
+    Object.keys(p.f).forEach(k=>{
+      if(colNv(s[k])===colNv(p.f[k])){ delete p.f[k]; delete p.b[k]; if(p.s)delete p.s[k]; return; }   // 이미 올라감
+      if(p.s&&(p.s[k]||[]).includes(colNv(s[k]))){ p.b[k]=(s[k]===undefined?null:s[k]); s[k]=p.f[k]; return; }   // 서버 값은 내가 앞서 보낸 것(답만 끊김) — 바탕만 옮기고 새 값을 올린다
+      if((k in p.b)&&colNv(s[k])!==colNv(p.b[k])&&!lateK(id,k)){ delete p.f[k]; delete p.b[k]; if(p.s)delete p.s[k]; return; }   // 그사이 다른 기기가 바꿨다 — 서버를 따른다
+      s[k]=p.f[k];
+    });
+    if(!Object.keys(p.f).length)delete O[id];
+  });
+  DB[c].items=ci;
+  window._colSeen=window._colSeen||{}; window._colSeen[c]={ids:new Set(Object.keys(ci)),at:Date.now()};
+  if(canManage()&&adminOK){   // 지운 지 30일 지난 항목은 관리자 기기가 클라우드에서도 지운다(한 번에 20건 — 방 전체를 자주 읽으므로)
+    const old=Date.now()-30*864e5;
+    Object.entries(ci).filter(([id,x])=>x.del&&x.del<old&&!O[id]).slice(0,20).forEach(([id])=>{ delete DB[c].items[id]; cfetch(COL[c].path+id,{method:'DELETE'}).catch(()=>{}); });
+  }
+}
+function colBadN(){ let n=0; ['board','tasks'].forEach(c=>Object.values(colOut(c)).forEach(p=>{ if(p&&p.bad)n++; })); return n; }
+function colRetry(){ ['board','tasks'].forEach(c=>{ Object.values(colOut(c)).forEach(p=>{ if(p){ delete p.bad; delete p.badAt; } }); colFlush(c); }); toast('다시 보내는 중입니다'); setTimeout(()=>{ try{ if(document.getElementById('pg-board').classList.contains('on'))renderBoard(); }catch(e){} },1500); }
+function colTag(c,id){ const p=colOut(c)[id]; return !p?'':p.bad?' <span class="tag abs">⚠️ 서버 거부 — 아직 안 올라감</span>':' <span class="tag hol">올리는 중</span>'; }
+function bdAdmin(){ return canManage()&&adminOK; }
+function tkViewer(){ const me=myEmpId(); return me?{me:me}:(bdAdmin()?{all:true}:null); }   // 업무를 볼 수 있는 기기: 직원 본인 폰 · 관리자 비밀번호를 넣은 기기
+function bdItems(){ return Object.entries(colDB('board')).filter(([,x])=>x&&!x.del).map(([id,x])=>Object.assign({},x,{id})); }
+function tkItems(){ return Object.entries(colDB('tasks')).filter(([,x])=>x&&!x.del).map(([id,x])=>Object.assign({},x,{id})); }
+function bdAdd(ds,n){ const d=new Date(ds+'T00:00:00'); d.setDate(d.getDate()+n); return fmtD(d); }
+function bdAt(x){ return x.at||x.ts||0; }   // 올린 때 (ts 는 고칠 때마다 바뀐다)
+function bdRange(x){ // 보이는 기간 — 첫날·마지막 날 · 마지막 날만 있으면 올린 날부터 · 둘 다 없으면 올린 날부터 1주일(고정한 공지는 풀 때까지)
+  const p=fmtD(new Date(bdAt(x)));
+  const a=x.d1||(x.d2?(p<x.d2?p:x.d2):p), b=x.d2||x.d1||(x.pin?a:bdAdd(a,6));
+  return a<=b?[a,b]:[b,a];
+}
+function bdOverlap(x,from,to){ const r=bdRange(x); return r[0]<=to&&r[1]>=from; }
+function bdActive(x,from,to){ return (x.pin&&!x.d2)?bdRange(x)[0]<=to:bdOverlap(x,from,to); }   // 끝나는 날 없이 고정한 공지는 지우거나 고정을 풀 때까지
+function bdDot(ds){ return decDay({d:ds}); }
+function bdYM(){ const t=todayStr(); return window._bdYM||{y:+t.slice(0,4),m:+t.slice(5,7)-1}; }   // 앱의 '오늘' 기준
+function bdMove(d){ const c=bdYM(), t=new Date(c.y,c.m+d,1); window._bdYM={y:t.getFullYear(),m:t.getMonth()}; window._bdDay=null; renderBoard(); }
+function bdPick(ds){ if(!safeDate(ds))return; window._bdDay=window._bdDay===ds?null:ds; renderBdCal(); renderBdDay(); }
+const RQ_SHORT={early:'조퇴',late:'늦은 출근',out:'외출',hol:'휴일근무'};
+function calItems(ds){ // 그날 달력에 보일 것 — 승인된 것만 · 이름과 종류만(사유·작업 내용은 넣지 않는다)
+  const o=[], hn=holName(ds);
+  if(hn)o.push({k:'hol2',ico:'🎉',who:'',tx:hn,ord:0});
+  const it=leavesDB().items;
+  for(const id in it){ const x=it[id];
+    if(!x||x.del||x.st||x.d!==ds)continue;
+    const e=emp(x.e); if(!e||ds<e.joinDate||(e.leaveDate&&ds>e.leaveDate))continue;
+    if(!x.k){ o.push({k:'lv',ico:x.t==='full'?'🌴':x.t==='am'?'🌅':'🌇',who:e.name,tx:LEAVE_NM[x.t]||'연차',ord:2}); continue; }
+    if(x.half||!RQ_SHORT[x.k]&&x.k!=='ot')continue;     // 반차로 처리한 신청은 그 연차로 · 기타는 달력에 두지 않는다
+    if(x.k==='ot'){ const m=otItemMin(x); if(m)o.push({k:'ot',ico:'🌙',who:e.name,tx:'야근 '+fmtHM(m),ord:4}); continue; }
+    const tm=x.k==='out'?((x.t1&&x.t2)?` ${x.t1}~${x.t2}`:''):(x.t1?' '+x.t1:'');
+    o.push({k:'rq',ico:REQ_ICO[x.k]||'✋',who:e.name,tx:RQ_SHORT[x.k]+tm,ord:3});
+  }
+  bdItems().forEach(x=>{ if(!(x.d1||x.d2))return; const r=x.d1?[x.d1,x.d2||x.d1]:[x.d2,x.d2]; if(ds<r[0]||ds>r[1])return;   // 날짜를 정한 공지만 · 마지막 날만 있으면(할 일 마감) 그날
+    o.push({k:'bd',ico:BD_CAT[x.c].split(' ')[0],who:'',tx:x.ti,start:ds===r[0],r0:r[0],ord:1}); });
+  const tv=tkViewer();
+  if(tv)tkItems().forEach(x=>{ if(x.due!==ds||x.st==='d')return; if(tv.me&&x.e!==tv.me)return;
+    o.push({k:'tk',ico:'📝',who:tv.all?((emp(x.e)||{}).name||''):'',tx:x.ti,ord:5}); });
+  return o.sort((p,q)=>p.ord-q.ord);
+}
+function bdBadge(){
+  const b=document.getElementById('bdBadge'); if(!b)return;
+  const me=myEmpId(), seen=(DB.settings&&DB.settings.bdSeen)||0;
+  const n=me?(bdItems().filter(x=>(x.ts||0)>seen).length+tkItems().filter(x=>x.e===me&&x.st!=='d').length):0;
+  b.textContent=n>99?'99+':(n?String(n):''); b.classList.toggle('on',n>0);
+}
+function renderBoard(){
+  DB.settings.bdSeen=Date.now(); lsSave();
+  renderBdAdminBar(); renderBdWeek(); renderBdCal(); renderBdDay(); renderBdNotices(); renderBdTasks(); bdBadge();
+}
+function renderBdAdminBar(){
+  const b=document.getElementById('bdAdminBar'); if(!b)return;
+  if(!bdAdmin()){ b.innerHTML=''; return; }
+  const nb=colBadN();
+  const warn=nb?`<div class="card" style="background:#FDECEC;border:1.5px solid var(--red);"><div style="font-weight:800;color:#A32020;">⚠️ 서버에 올라가지 못한 공지·업무 ${nb}건</div><div class="muted" style="margin-top:4px;">직원들에게 아직 안 보입니다. Firebase 보안규칙을 2026-12-01 판으로 붙여넣었는지 확인한 뒤 [다시 보내기]를 눌러 주세요(10분마다 저절로도 다시 보냅니다).</div><button class="btn wide" style="margin-top:10px;background:var(--red);color:#fff;" onclick="colRetry()">다시 보내기</button></div>`:'';
+  b.innerHTML=`<div class="row" style="gap:8px;margin-bottom:8px;"><button class="btn p" style="flex:1;padding:12px 6px;font-size:13.5px;" onclick="openBdEdit()">＋ 공지 · 회의 · 할 일</button>`
+    +`<button class="btn y" style="flex:1;padding:12px 6px;font-size:13.5px;" onclick="openTkEdit()">＋ 업무 주기</button></div>`
+    +`<button class="btn ghost wide" style="margin-bottom:12px;" onclick="openHist()">📋 월별 신청 내역 (승인 · 반려 · 대기)</button>`+warn;
+}
+function bdWeekRange(){ const t=new Date(todayStr()+'T00:00:00'), s=new Date(t.getFullYear(),t.getMonth(),t.getDate()-t.getDay()), e=new Date(s.getFullYear(),s.getMonth(),s.getDate()+6); return [fmtD(s),fmtD(e)]; }
+function bdLine(x){ const dt=x.d1?((x.d2&&x.d2!==x.d1)?bdDot(x.d1)+' ~ '+bdDot(x.d2):bdDot(x.d1)):x.d2?bdDot(x.d2)+'까지':''; return `<span class="bd-cat ${x.c}">${BD_CAT[x.c]}</span>${x.pin?'📌 ':''}<b>${esc(x.ti)}</b>${dt?` <span class="muted">${dt}</span>`:''}`; }
+function renderBdWeek(){
+  const box=document.getElementById('bdWeek'); if(!box)return;
+  const wr=bdWeekRange(), a=wr[0], b=wr[1], td=todayStr();
+  const pins=bdItems().filter(x=>x.pin&&bdActive(x,td,b)&&!(x.d2&&x.d2<td));
+  const wk=bdItems().filter(x=>!x.pin&&bdOverlap(x,a,b)).sort((p,q)=>bdRange(p)[0]<bdRange(q)[0]?-1:1);   // 날짜 없는 공지는 올린 날부터 1주일
+  const days=[]; for(let d=new Date(a+'T00:00:00');fmtD(d)<=b;d.setDate(d.getDate()+1)){ const ds=fmtD(d), L=calItems(ds).filter(x=>x.k==='lv'||x.k==='rq'||x.k==='ot'); if(L.length)days.push({ds,L}); }
+  const tv=tkViewer(), mine=(tv&&tv.me)?tkItems().filter(x=>x.e===tv.me&&x.st!=='d'&&(!x.due||x.due<=b)).sort((p,q)=>(p.due||'9999')<(q.due||'9999')?-1:1):[];
+  let h=`<div class="card" style="border:1.5px solid var(--purple);"><div style="font-weight:800;margin-bottom:6px;">📌 이번 주 <span class="muted" style="font-weight:400;">${bdDot(a)} ~ ${bdDot(b)}</span></div>`;
+  if(!pins.length&&!wk.length&&!days.length&&!mine.length)h+='<div class="muted">이번 주 공지·일정이 없습니다.</div>';
+  pins.concat(wk).forEach(x=>{ h+=`<div style="padding:5px 0;font-size:13.5px;">${bdLine(x)}</div>`; });
+  if(mine.length)h+=`<div style="font-weight:800;margin:10px 0 2px;font-size:13.5px;">📝 내 업무</div>`+mine.map(x=>`<div style="padding:3px 0;font-size:13.5px;">⬜ ${esc(x.ti)}${x.due?` <span class="muted"${x.due<td?' style="color:#C0392B;"':''}>${bdDot(x.due)}까지${x.due<td?' (지남)':''}</span>`:''}</div>`).join('');
+  if(days.length)h+=`<div style="font-weight:800;margin:10px 0 2px;font-size:13.5px;">🙋 이번 주 근무 일정 (휴가 · 야근 등)</div>`
+    +days.map(o=>`<div style="padding:3px 0;font-size:13px;"><b>${bdDot(o.ds)}</b> ${o.L.map(x=>`${x.ico}${esc(x.who)} ${esc(x.tx)}`).join(' · ')}</div>`).join('');
+  box.innerHTML=h+'</div>';
+}
+function renderBdCal(){
+  const c=bdYM(), y=c.y, m=c.m, lb=document.getElementById('bdLabel'), box=document.getElementById('bdCal'); if(!box)return;
+  if(lb)lb.textContent=`${y}년 ${m+1}월`;
+  const first=new Date(y,m,1), start=new Date(y,m,1-first.getDay()), td=todayStr(), sel=window._bdDay, mFirst=fmtD(first), gFirst=fmtD(start);
+  let h='<div class="cal">'+DAYNM.map((d,i)=>`<div class="hd${i===0?' sun':i===6?' sat':''}">${d}</div>`).join('');
+  for(let i=0;i<42;i++){
+    const d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i), ds=fmtD(d);
+    if(i>0&&i%7===0&&(d.getFullYear()*12+d.getMonth())>(y*12+m))break;   // 다음 달뿐인 줄은 그리지 않는다
+    const its=calItems(ds).filter(x=>x.k!=='bd'||x.start||(ds===mFirst&&x.r0<gFirst)), out=d.getMonth()!==m, red=d.getDay()===0||!!holName(ds);   // 앞서 시작한 기간은 이 달 첫 칸에
+    h+=`<div class="cell${out?' out':''}${ds===td?' today':''}${ds===sel?' sel':''}" onclick="bdPick('${ds}')"><div class="dn${red?' sun':d.getDay()===6?' sat':''}">${d.getDate()}</div>`
+      +its.slice(0,3).map(x=>`<span class="chip ${x.k}">${x.ico}${esc(x.who?x.who.slice(0,3):x.tx)}</span>`).join('')
+      +(its.length>3?`<div class="more">+${its.length-3}</div>`:'')+'</div>';
+  }
+  box.innerHTML=h+'</div>';
+}
+function renderBdDay(){
+  const box=document.getElementById('bdDay'); if(!box)return;
+  const ds=window._bdDay;
+  if(!ds){ box.innerHTML='<div class="muted" style="text-align:center;padding:4px 0;">날짜를 누르면 그날 일정이 보입니다.</div>'; return; }
+  const its=calItems(ds);
+  box.innerHTML=`<div style="font-weight:800;margin:4px 2px 4px;">${bdDot(ds)} 일정</div>`
+    +(its.length?its.map(x=>`<div class="ot-log"><div>${x.ico} ${x.who?`<b>${esc(x.who)}</b> `:''}${esc(x.tx)}</div></div>`).join(''):'<div class="muted">일정이 없습니다.</div>');
+}
+function renderBdNotices(){
+  const box=document.getElementById('bdNotices'); if(!box)return;
+  const c=bdYM(), a=fmtD(new Date(c.y,c.m,1)), b=fmtD(new Date(c.y,c.m+1,0)), adm=bdAdmin();
+  const list=bdItems().filter(x=>bdActive(x,a,b))
+    .sort((p,q)=>((q.pin||0)-(p.pin||0))||(bdRange(p)[0]<bdRange(q)[0]?-1:bdRange(p)[0]>bdRange(q)[0]?1:0)||((q.ts||0)-(p.ts||0)));
+  let h=`<div class="card"><div style="font-weight:800;margin-bottom:4px;">📢 ${c.m+1}월 공지 · 회의 · 할 일 <span style="color:var(--purple);">${list.length}건</span></div>`;
+  if(!list.length)h+=`<div class="muted">이 달에 올라온 공지가 없습니다.${adm?' 위 [＋ 공지 · 회의 · 할 일]로 올립니다.':''}</div>`;
+  list.forEach(x=>{
+    h+=`<div class="bd-item"><div>${bdLine(x)}${adm?colTag('board',x.id):''}</div><div class="muted" style="margin-top:3px;">${esc(x.by||'관리자')} · ${supWhen(bdAt(x))} 올림${(x.ts||0)-bdAt(x)>60000?' · 고침':''}</div>`
+      +(x.tx?`<div class="bd-tx">${esc(x.tx)}</div>`:'')
+      +(adm?`<div class="row" style="margin-top:8px;gap:6px;"><button class="btn ghost" style="padding:6px 10px;font-size:12px;" onclick="openBdEdit('${x.id}')">고치기</button><button class="btn red" style="padding:6px 10px;font-size:12px;" onclick="delBd('${x.id}')">지우기</button></div>`:'')+'</div>';
+  });
+  box.innerHTML=h+'</div>';
+}
+function tkRow(x,adm){
+  const td=todayStr(), done=x.st==='d', late=!done&&x.due&&x.due<td;
+  const due=x.due?`<span${late?' style="color:#C0392B;"':''}>${late?'⚠️ ':''}${bdDot(x.due)}까지${late?' (지남)':''}</span> · `:'';
+  let h=`<div class="bd-item"${done?' style="opacity:.6;"':''}><div>${done?'✅':'⬜'} <b>${esc(x.ti)}</b>${colTag('tasks',x.id)}</div>`
+    +`<div class="muted" style="margin-top:3px;">${due}${esc(x.by||'관리자')} · ${supWhen(x.ts)}${done&&x.dt?` · 끝냄 ${supWhen(x.dt)}`:''}</div>`
+    +(x.tx?`<div class="bd-tx">${esc(x.tx)}</div>`:'')+(x.nt?`<div class="bd-tx" style="color:var(--purple);">💬 ${esc(x.nt)}</div>`:'');
+  if(adm)h+=`<div class="row" style="margin-top:8px;gap:6px;"><button class="btn ghost" style="padding:6px 10px;font-size:12px;" onclick="openTkEdit('${x.id}')">고치기</button><button class="btn red" style="padding:6px 10px;font-size:12px;" onclick="delTk('${x.id}')">지우기</button></div>`;
+  else if(!done)h+=`<div class="row" style="margin-top:8px;gap:6px;"><input id="tkn_${x.id}" maxlength="200" placeholder="한마디 (선택) — 예: 다 했습니다" style="flex:2;padding:8px 10px;font-size:13.5px;"><button class="btn p" style="flex:1;padding:8px;font-size:12.5px;" onclick="tkDone('${x.id}')">✓ 끝냈어요</button></div>`;
+  else h+=`<div class="row" style="margin-top:8px;"><button class="btn ghost" style="padding:6px 10px;font-size:12px;" onclick="tkUndo('${x.id}')">↩️ 아직 안 끝났어요</button></div>`;
+  return h+'</div>';
+}
+function tkSort(p,q){ return ((p.st==='d')-(q.st==='d'))||((p.due||'9999')<(q.due||'9999')?-1:(p.due||'9999')>(q.due||'9999')?1:0)||((q.ts||0)-(p.ts||0)); }
+function renderBdTasks(){
+  const box=document.getElementById('bdTasks'); if(!box)return;
+  const tv=tkViewer();
+  if(!tv){ box.innerHTML='<div class="card"><div class="muted">📝 업무는 본인 폰(받으신 초대 링크로 연 앱)이나 관리자 기기에서 볼 수 있습니다.</div></div>'; return; }
+  const all=tkItems();
+  if(tv.me){
+    const mine=all.filter(x=>x.e===tv.me).sort(tkSort), open=mine.filter(x=>x.st!=='d').length;
+    box.innerHTML=`<div class="card"><div style="font-weight:800;margin-bottom:2px;">📝 내 업무 <span style="color:var(--purple);">${open}건</span></div><div class="muted" style="margin-bottom:6px;">관리자가 나에게 준 일입니다 — 나만 봅니다. 끝내면 [✓ 끝냈어요]를 눌러 주세요.</div>`
+      +(mine.length?mine.slice(0,40).map(x=>tkRow(x,false)).join(''):'<div class="muted">받은 업무가 없습니다.</div>')+'</div>';
+    return;
+  }
+  const byE=Object.create(null); all.forEach(x=>{ (byE[x.e]=byE[x.e]||[]).push(x); });
+  const ids=Object.keys(byE).sort((p,q)=>((emp(p)||{}).name||p).localeCompare((emp(q)||{}).name||q));
+  let h=`<div class="card"><div style="font-weight:800;margin-bottom:2px;">📝 직원별 업무 <span style="color:var(--purple);">${all.filter(x=>x.st!=='d').length}건 진행 중</span></div><div class="muted" style="margin-bottom:6px;">직원에게 준 일입니다 — 직원 폰에는 본인 것만 보입니다.</div>`;
+  if(!ids.length)h+='<div class="muted">아직 준 업무가 없습니다. 위 [＋ 업무 주기]로 줍니다.</div>';
+  ids.forEach(id=>{ const L=byE[id].sort(tkSort), op=L.filter(x=>x.st!=='d').length;
+    h+=`<div style="font-weight:800;margin:12px 2px 0;">${esc((emp(id)||{}).name||'(지운 직원)')} <span class="muted" style="font-weight:400;">진행 ${op} · 끝냄 ${L.length-op}</span></div>`+L.slice(0,30).map(x=>tkRow(x,true)).join(''); });
+  box.innerHTML=h+'</div>';
+}
+function openBdEdit(id){
+  if(!bdAdmin()){ toast('관리자 기기에서 관리자 비밀번호를 넣은 뒤 올릴 수 있습니다'); return; }
+  const x=id?colDB('board')[id]:null; if(id&&!x)return;
+  window._beId=id||'';
+  document.getElementById('beTitle').textContent=id?'✏️ 공지 고치기':'📢 공지 · 회의 · 할 일 올리기';
+  document.getElementById('beCat').value=x?x.c:'n';
+  document.getElementById('beTi').value=x?x.ti:'';
+  document.getElementById('beTx').value=x?(x.tx||''):'';
+  document.getElementById('beD1').value=x?(x.d1||''):'';
+  document.getElementById('beD2').value=x?(x.d2||''):'';
+  document.getElementById('bePin').checked=!!(x&&x.pin);
+  document.getElementById('bePush').checked=!id;
+  document.getElementById('beSave').textContent=id?'고치기':'올리기';
+  window._beLoad=x?{c:x.c,ti:x.ti,tx:x.tx||'',d1:x.d1||'',d2:x.d2||'',pin:x.pin?1:0}:null;   // 고칠 때는 바꾼 칸만 보낸다(다른 관리자 기기가 고친 칸을 덮지 않게)
+  beForm(); openM('mdBdEdit');
+}
+function beForm(){ // 종류에 맞게 칸 이름을 바꾼다
+  const c=document.getElementById('beCat').value;
+  const L={n:['제목','내용','보여 줄 첫날 (선택)','마지막 날 (선택)'],m:['회의 주제','이야기한 내용 · 정한 것','회의한 날',''],td:['할 일','자세한 내용 (선택)','시작일 (선택)','언제까지 (선택)'],k:['제목','내용','첫날 (선택)','마지막 날 (선택)']}[c]||['제목','내용','첫날','마지막 날'];
+  document.getElementById('beTiLbl').textContent=L[0]; document.getElementById('beTxLbl').textContent=L[1];
+  document.getElementById('beD1Lbl').textContent=L[2]; document.getElementById('beD2Lbl').textContent=L[3];
+  document.getElementById('beD2Box').style.display=c==='m'?'none':'';
+  if(c==='m'&&!document.getElementById('beD1').value)document.getElementById('beD1').value=todayStr();
+}
+function saveBd(){
+  if(!bdAdmin()){ toast('관리자만 올릴 수 있습니다'); return; }
+  const id=window._beId||'', c=document.getElementById('beCat').value;
+  const ti=safeTxt(document.getElementById('beTi').value.trim(),60).trim(), tx=safeTxt(document.getElementById('beTx').value.trim(),2000);   // boardClean 과 같은 규칙
+  let d1=document.getElementById('beD1').value||'', d2=c==='m'?'':(document.getElementById('beD2').value||'');
+  if(!ti){ toast((c==='m'?'회의 주제':'제목')+'을 적어 주세요'); return; }
+  if(d1&&!realDate(d1))d1=''; if(d2&&!realDate(d2))d2='';
+  if(d1&&d2&&d2<d1){ toast('마지막 날이 첫날보다 빠릅니다'); return; }
+  if(c==='m'&&!d1){ toast('회의한 날을 골라 주세요'); return; }
+  const f={c:BD_CAT[c]?c:'n',ti,tx,d1,d2,pin:document.getElementById('bePin').checked?1:0,ts:Date.now()};
+  let nid=id;
+  if(id){ if(!colDB('board')[id])return;
+    const L=window._beLoad||{}, ch={}; Object.keys(f).forEach(k=>{ if(k!=='ts'&&colNv(f[k])!==colNv(L[k]))ch[k]=f[k]; });
+    if(!Object.keys(ch).length&&!document.getElementById('bePush').checked){ closeM('mdBdEdit'); toast('바뀐 내용이 없습니다'); return; }
+    ch.ts=f.ts; colSet('board',id,ch); }
+  else { nid='b'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); colSet('board',nid,Object.assign(f,{by:'관리자',at:Date.now()}),true); }
+  if(document.getElementById('bePush').checked)notifyAll('nt',`${BD_CAT[f.c]} ${ti}`,id?{col:'board',id:nid,del:false,v:{ti:ti}}:{col:'board',id:nid,del:false,nw:1});   // 서버에 올라간 뒤에 알린다(고침은 그 제목이 그대로일 때)
+  closeM('mdBdEdit'); renderBoard();
+  toast(id?'공지를 고쳤습니다':'공지를 올렸습니다 — 전 직원의 [📅 일정] 탭에 보입니다');
+}
+function delBd(id){
+  if(!bdAdmin())return; const x=colDB('board')[id]; if(!x||x.del)return;
+  if(!confirm(`‘${x.ti}’ 공지를 지울까요?`))return;
+  colSet('board',id,{del:Date.now()}); renderBoard(); toast('공지를 지웠습니다');
+}
+function openTkEdit(id){
+  if(!bdAdmin()){ toast('관리자 기기에서 관리자 비밀번호를 넣은 뒤 줄 수 있습니다'); return; }
+  const x=id?colDB('tasks')[id]:null; if(id&&!x)return;
+  window._teId=id||'';
+  document.getElementById('teTitle').textContent=id?'✏️ 업무 고치기':'📝 업무 주기';
+  document.getElementById('teEmps').innerHTML=id?`<div style="font-size:15px;margin-top:4px;"><b>${esc((emp(x.e)||{}).name||'')}</b>님</div>`
+    :activeEmps().map(e=>`<label style="display:inline-flex;gap:6px;align-items:center;margin:6px 12px 2px 0;font-size:14.5px;"><input type="checkbox" id="teE_${esc(e.id)}" style="width:18px;height:18px;padding:0;"> ${esc(e.name)}</label>`).join('');
+  document.getElementById('teTi').value=x?x.ti:'';
+  document.getElementById('teTx').value=x?(x.tx||''):'';
+  document.getElementById('teDue').value=x?(x.due||''):'';
+  document.getElementById('tePush').checked=!id;
+  document.getElementById('teSave').textContent=id?'고치기':'주기';
+  window._teLoad=x?{ti:x.ti,tx:x.tx||'',due:x.due||''}:null;
+  activeEmps().forEach(e=>{ const b=document.getElementById('teE_'+e.id); if(b)b.checked=false; });
+  openM('mdTkEdit');
+}
+function saveTk(){
+  if(!bdAdmin()){ toast('관리자만 줄 수 있습니다'); return; }
+  const id=window._teId||'', ti=safeTxt(document.getElementById('teTi').value.trim(),80).trim(), tx=safeTxt(document.getElementById('teTx').value.trim(),1000);   // taskClean 과 같은 규칙
+  let due=document.getElementById('teDue').value||''; if(due&&!realDate(due))due='';
+  const push=document.getElementById('tePush').checked;
+  if(!ti){ toast('업무를 적어 주세요'); return; }
+  if(id){ const x=colDB('tasks')[id]; if(!x)return;
+    const L=window._teLoad||{}, f={ti,tx,due}, ch={}; Object.keys(f).forEach(k=>{ if(colNv(f[k])!==colNv(L[k]))ch[k]=f[k]; });   // 바꾼 칸만
+    if(!Object.keys(ch).length&&!push){ closeM('mdTkEdit'); toast('바뀐 내용이 없습니다'); return; }
+    ch.ts=Date.now(); colSet('tasks',id,ch);
+    if(push)notifyEmp('tk',x.e,'(고침) '+ti+(due?` — ${bdDot(due)}까지`:''),{col:'tasks',id:id,del:false,v:{ti:ti,due:due}});
+    closeM('mdTkEdit'); renderBoard(); toast('업무를 고쳤습니다'); return; }
+  const ids=activeEmps().filter(e=>{ const b=document.getElementById('teE_'+e.id); return b&&b.checked; }).map(e=>e.id);
+  if(!ids.length){ toast('누구에게 줄지 골라 주세요'); return; }
+  ids.forEach(eid=>{
+    const tid='t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    colSet('tasks',tid,{e:eid,ti,tx,due,by:'관리자',ts:Date.now()},true);
+    if(push)notifyEmp('tk',eid,ti+(due?` — ${bdDot(due)}까지`:''),{col:'tasks',id:tid,del:false,nw:1});   // 서버에 올라간 뒤에 알린다
+  });
+  closeM('mdTkEdit'); renderBoard();
+  toast(`${ids.length}명에게 업무를 줬습니다`+(push?' — 폰으로 알립니다':''));
+}
+function delTk(id){
+  if(!bdAdmin())return; const x=colDB('tasks')[id]; if(!x||x.del)return;
+  if(!confirm(`${(emp(x.e)||{}).name||''}님의 ‘${x.ti}’ 업무를 지울까요?`))return;
+  colSet('tasks',id,{del:Date.now()}); renderBoard(); toast('업무를 지웠습니다');
+}
+function tkDone(id){ // 직원 — 내 업무를 끝냄 (한마디는 선택) → 관리자에게 알림
+  const me=myEmpId(), x=colDB('tasks')[id]; if(!x||!me||x.e!==me||x.del||x.st==='d')return;
+  const n=(((document.getElementById('tkn_'+id)||{}).value)||'').trim().slice(0,200);
+  const f={st:'d',dt:Date.now()}; if(n)f.nt=n;
+  colSet('tasks',id,f); renderBoard();
+  DB.evOut=evOut().filter(q=>!(q.ev&&q.ev.k==='td'&&q.link&&q.link.col==='tasks'&&q.link.id===id&&!q.key));   // 아직 안 보낸 같은 업무의 끝냄 알림은 하나로
+  notifyAdmin('td',me,'업무 1건',{col:'tasks',id:id,v:{st:'d'}});   // 업무 제목·한마디는 알림에 넣지 않는다 — 공용 기기·알림 채널에 뜨지 않게(내용은 관리자 기기의 📅 탭에서)
+  toast('끝냈다고 관리자에게 알렸습니다');
+}
+function tkUndo(id){
+  const me=myEmpId(), x=colDB('tasks')[id]; if(!x||!me||x.e!==me||x.st!=='d')return;
+  colSet('tasks',id,{st:null,dt:null}); renderBoard(); toast('다시 할 일로 돌렸습니다');   // 끝냄 표시를 지운다(서버에서도)
+}
+
 /* ================== 연차 신청 (직원) ==================
    직원이 신청하면 st:'w'(대기)로 들어가고, 관리자가 승인하면 st 를 지워 확정된다.
    반려는 st:'x'. 대기·반려 건은 연차 사용일수에 들어가지 않는다. */
@@ -4960,7 +5619,8 @@ function renderLeaveMine(){ // 직원 기기: 본인 연차·신청만 보여 �
   const ba=document.getElementById('btnLeaveAdd'); if(ba)ba.style.display='none';
   const bm=document.getElementById('btnReqMore'); if(bm)bm.style.display=myEmpId()?'block':'none';
   { const bo=document.getElementById('btnOtReq'); if(bo)bo.style.display=myEmpId()?'block':'none';
-    const bx=document.getElementById('btnOtAdd'); if(bx)bx.style.display='none'; }
+    const bx=document.getElementById('btnOtAdd'); if(bx)bx.style.display='none';
+    const bh=document.getElementById('btnHist'); if(bh)bh.style.display='none'; }
   const id=myEmpId(), e=id?emp(id):null;
   const k=e?lvCur(e)+lvView:0, p=e?lvPeriod(e,k):null;
   document.getElementById('leaveLabel').innerHTML=lvLabel(e?[{e:e,k:k,p:p}]:[],true);
@@ -5225,19 +5885,23 @@ function otItemAct(id,act,v){ // 관리자 기록 창 — 승인 · 반려(승�
   const nm=(emp(x.e)||{}).name||'';
   if(act==='ok')lvApprove(id);
   else if(act==='no'){
-    if(!confirm(`${nm}님 ${x.d} 야근 ${fmtHM(otItemMin(x))} ${x.st==='w'?'신청을 반려':'승인을 취소'}할까요?`))return;
+    const wasW=x.st==='w';
+    if(!confirm(`${nm}님 ${x.d} 야근 ${fmtHM(otItemMin(x))} ${wasW?'신청을 반려':'승인을 취소'}할까요?`))return;
     x.st='x'; x.ts=Date.now(); save(); queueLeave(id); toast('반려했습니다');
+    notifyEmp('dc',x.e,wasW?decText(x,'no'):`✗ ${decDay(x)} 야근 ${fmtHM(otItemMin(x))} 승인이 취소되었습니다`,{lv:id,st:'x'});
   }
   else if(act==='min'){
     const m=+v; if(!otItemMinOk(m)){ toast('30분 단위로 골라 주세요'); return; }
-    const e=emp(x.e);
-    if(e){ const om=otItemMin(x), ea=otT1Abs(e,x), s0=(ea!=null&&om)?ea-om:schedEndAbs(e)+(x.dn===1?OT_MEAL:0); x.t1=otHM(s0+m); }   // 시작은 그대로, 끝만
-    x.m=m; x.ts=Date.now(); save(); queueLeave(id,false,{mo:1});   // 시간만 고친 것 — 그사이 서버의 결정(승인 취소·반려)을 덮지 않게
-    toast(`${nm}님 ${x.d} 야근을 ${fmtHM(m)}(으)로 고쳤습니다`);
+    if(otSetMin(x,m)){   // 시작은 그대로, 끝만 · om: 처음 신청한 시간 — 월별 신청 내역에 '신청 N → M'
+      x.ts=Date.now(); save(); queueLeave(id,false,{mo:1});   // 시간만 고친 것 — 그사이 서버의 결정(승인 취소·반려)을 덮지 않게
+      toast(`${nm}님 ${x.d} 야근을 ${fmtHM(m)}(으)로 고쳤습니다`);
+      if(!x.st)notifyEmp('dc',x.e,`✏️ ${decDay(x)} 승인된 야근이 ${fmtHM(m)}(으)로 바뀌었습니다`,{lv:id,st:'',m:m});
+    }
   }
   if(document.getElementById('mdRec').classList.contains('on'))openRec(recEmpId,recDate);   // 기록 창에서 눌렀으면 다시 그린다
   try{ recRerender(); }catch(err){}
   try{ renderLeave(); }catch(err){}
+  histRefresh();
 }
 /* 야근은 '그날의 출퇴근 기록'에 붙는다(기존 경로 그대로). 기록이 있는 날만 열 수 있다.
    같은 야근을 두 군데에 적으면 급여 야근 시간이 어느 쪽인지 알 수 없게 된다.
@@ -5339,6 +6003,7 @@ function saveReq(){
 function lvToHalf(id){
   if(!canManage()||!adminOK){ toast('관리자만 할 수 있습니다'); return; }
   const x=leavesDB().items[id]; if(!x||!(x.k==='early'||x.k==='late'))return;
+  if(x.del){ toast('직원이 취소한 신청입니다'); return; }
   const nm=(emp(x.e)||{}).name||'', t=(x.k==='early'?'pm':'am');
   const dup=leaveOn(x.d,x.e);
   if(dup){ toast(`${nm}님 ${x.d}은 이미 ${LEAVE_NM[dup.t]}로 확정되어 있습니다`); return; }
@@ -5349,6 +6014,7 @@ function lvToHalf(id){
   leavesDB().items[nid]={e:x.e,d:x.d,t:t,memo:`${REQ_NM[x.k]} 신청 → ${LEAVE_NM[t]}`,ts:Date.now()};
   save(); queueLeave(nid,true); renderLeave();
   toast(`${nm}님 ${x.d} ${LEAVE_NM[t]}로 처리했습니다`);
+  notifyEmp('dc',x.e,`✅ ${decDay(x)} ${REQ_NM[x.k]} 신청이 ${LEAVE_NM[t]}로 처리되었습니다 (연차 0.5일)`,{lv:nid,st:''}); histRefresh();
 }
 function openLvReq(){
   const sel=myEmpId();
@@ -5447,6 +6113,7 @@ function saveLvReq(){
 function lvApprove(id){
   if(!canManage()||!adminOK){ toast('관리자만 할 수 있습니다'); return; }
   const x=leavesDB().items[id]; if(!x)return;
+  if(x.del){ toast('직원이 취소한 신청입니다'); return; }
   const nm=(emp(x.e)||{}).name||'';
   // 서버가 이 항목을 거부한 상태면, 또 눌러도 서버에는 안 올라간다. 그 사실을 바로 말해 준다.
   // (예전에는 '승인했습니다' 토스트만 떠서 왜 계속 대기로 돌아오는지 알 수 없었다)
@@ -5456,31 +6123,43 @@ function lvApprove(id){
     if(dup&&dup!==x){
       x.st='x'; x.ts=Date.now(); save(); queueLeave(id); renderLeave();
       toast(`${nm}님 ${x.d}은 이미 ${LEAVE_NM[dup.t]}로 확정되어 있어 이 신청은 반려했습니다`);
+      notifyEmp('dc',x.e,decText(x,'no')+` (그날은 이미 ${LEAVE_NM[dup.t]}로 확정되어 있습니다)`,{lv:id,st:'x'}); histRefresh();
       return;
     }
   }
   delete x.st; x.ts=Date.now(); save(); queueLeave(id); renderLeave();
   toast(`${nm}님 ${x.d} ${lvName(x)} 승인`);
+  notifyEmp('dc',x.e,decText(x,'ok'),{lv:id,st:'',m:x.k==='ot'?otItemMin(x):null}); histRefresh();   // 신청한 직원에게 — 서버에 올라간 뒤 (2026-12-01)
 }
 function lvRejectOne(id){
   if(!canManage()||!adminOK){ toast('관리자만 할 수 있습니다'); return; }
   const x=leavesDB().items[id]; if(!x)return;
+  if(x.del){ toast('직원이 취소한 신청입니다'); return; }
   if(!confirm(`${(emp(x.e)||{}).name||''}님 ${x.d} ${lvName(x)} 신청을 반려할까요?`))return;   // 그 밖의 신청(k)은 LEAVE_NM 에 없다
   x.st='x'; x.ts=Date.now(); save(); queueLeave(id); renderLeave();
   toast('반려했습니다');
+  notifyEmp('dc',x.e,decText(x,'no'),{lv:id,st:'x'}); histRefresh();
 }
 function lvApproveAll(){
   if(!canManage()||!adminOK){ toast('관리자만 할 수 있습니다'); return; }
   const w=leaveWaiting(); if(!w.length)return;
-  if(!confirm(`대기 중인 ${w.length}건을 모두 승인할까요?`))return;
-  let okc=0, dupc=0;
+  const pick=(id,x)=>{ if(!x||x.k!=='ot')return null; const el=document.getElementById('lwm_'+id), v=(el&&el.value)?+el.value:otItemMin(x); return (otItemMinOk(v)&&v!==otItemMin(x))?v:null; };   // 줄마다 고른 야근 시간
+  const adj=w.map(x=>{ const v=pick(x.id,x); return v==null?null:`${(emp(x.e)||{}).name||''} ${String(x.d).slice(5).replace('-','.')} 야근 ${fmtHM(otItemMin(x))} → ${fmtHM(v)}`; }).filter(Boolean);
+  if(!confirm(`대기 중인 ${w.length}건을 모두 승인할까요?`+(adj.length?`\n\n고른 야근 시간으로 승인합니다:\n${adj.join('\n')}`:'')))return;
+  let okc=0, dupc=0; const per=Object.create(null);   // 직원마다 알림 한 번 (여러 건이면 묶어서)
   w.forEach(x=>{
-    const it=leavesDB().items[x.id]; if(!it)return;
+    const it=leavesDB().items[x.id]; if(!it||it.del)return;
     const dup=it.k?null:leaveOn(it.d,it.e);    // 연차만 — 이미 확정된 연차가 있으면 반려 (이중 차감 방지)
-    if(dup&&dup!==it){ it.st='x'; dupc++; } else { delete it.st; okc++; }
+    const P=per[it.e]=per[it.e]||{ok:0,no:0,txt:[],ln:[]};
+    if(dup&&dup!==it){ it.st='x'; dupc++; P.no++; P.txt.push(decText(it,'no')); P.ln.push({lv:x.id,st:'x',tx:decText(it,'no')}); }
+    else { const v=pick(x.id,it); if(v!=null)otSetMin(it,v); delete it.st; okc++; P.ok++;
+      const tx=v!=null?`✅ ${decDay(it)} 야근이 ${fmtHM(v)}(으)로 승인되었습니다 (신청 ${fmtHM(it.om!=null?it.om:v)})`:decText(it,'ok');
+      P.txt.push(tx); P.ln.push({lv:x.id,st:'',m:it.k==='ot'?otItemMin(it):null,tx:tx}); }
     it.ts=Date.now(); queueLeave(x.id);
   });
   save(); renderLeave();
+  Object.keys(per).forEach(eid=>{ const P=per[eid]; notifyEmp('dc',eid,P.txt.length===1?P.txt[0]:`🔔 신청 ${P.txt.length}건이 처리되었습니다 (승인 ${P.ok}${P.no?` · 반려 ${P.no}`:''}) — [🌴 연차] 탭에서 확인하세요`,{lvs:P.ln}); });   // 문장은 보낼 때 다시 만든다(그사이 취소·다른 기기 결정은 뺀다)
+  histRefresh();
   toast(`${okc}건 승인했습니다`+(dupc?` (이미 확정된 날 ${dupc}건은 반려)`:''));
 }
 function renderLeaveWait(){
@@ -5500,7 +6179,8 @@ function renderLeaveWait(){
       ${lvPending(x.id)?'<span class="tag hol" style="flex-shrink:0;">전송 중</span>':''}
       ${admin?`<div style="display:flex;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;">
         ${(x.k==='early'||x.k==='late')?`<button class="btn y" style="padding:7px 9px;font-size:11.5px;" onclick="lvToHalf('${x.id}')">${x.k==='early'?'오후':'오전'} 반차로</button>`:''}
-        <button class="btn p" style="padding:7px 11px;font-size:12.5px;" onclick="lvApprove('${x.id}')">승인</button>
+        ${x.k==='ot'?`<select id="lwm_${x.id}" onchange="otPick('${x.id}',this.value)" title="승인할 야근 시간 — 고쳐서 승인할 수 있습니다" style="width:auto;padding:6px 8px;font-size:12.5px;">${otMinOpts(otPicked(x.id,otItemMin(x)))}</select>`:''}
+        <button class="btn p" style="padding:7px 11px;font-size:12.5px;" onclick="${x.k==='ot'?`otApproveSel('${x.id}','lwm_${x.id}')`:`lvApprove('${x.id}')`}">승인</button>
         <button class="btn ghost" style="padding:7px 11px;font-size:12.5px;" onclick="lvRejectOne('${x.id}')">반려</button>
       </div>`:'<span class="tag man" style="flex-shrink:0;">대기</span>'}</div>`;
   });
@@ -5620,6 +6300,8 @@ function otDecide(v){
   r.otOk=v; r.okV=hol?holSig(r):otSig(r);         // 무엇을 보고 결정했는지 같이 남긴다
   DB.records[recDate][recEmpId]=r; save(); queueRec(recDate,recEmpId);
   openRec(recEmpId,recDate); recRerender();
+  { const dd=decDay({d:recDate});   // 신청한 직원에게 알림 (2026-12-01)
+    notifyEmp('dc',recEmpId,hol?(v?`✅ ${dd} 휴일근무가 인정되었습니다`:`✗ ${dd} 휴일근무가 인정되지 않았습니다`):(v?`✅ ${dd} 야근 신청(예전 방식)이 인정되었습니다`:`✗ ${dd} 야근 신청(예전 방식)이 반려되었습니다`),{rec:true,d:recDate,e:recEmpId,f:{otOk:v}}); }
   if(!hol&&!otLegacyOn(e,recDate)){ toast(v?'예전 방식 신청을 인정했습니다 — 이날은 새 방식 야근 신청이 있어 이 예전 신청은 세지 않습니다(같은 저녁을 두 번 세지 않게)':'예전 방식 야근 신청을 반려했습니다'); return; }
   const mins=hol?holSpanMin(e,r):otMin(e,r);
   toast(hol?(v?`휴일근무를 인정했습니다 (${fmtHM(mins)})`:'휴일근무를 집계에서 제외했습니다')
@@ -5664,6 +6346,7 @@ function rptAccept(){
   DB.records[recDate][recEmpId]=r; save(); queueRec(recDate,recEmpId);
   openRec(recEmpId,recDate); recRerender();
   toast('신고를 인정했습니다 — 출근 '+r.rin+'로 정정');
+  notifyEmp('dc',recEmpId,`✅ ${decDay({d:recDate})} 지각 정정이 인정되었습니다 (출근 ${r.rin})`,{rec:true,d:recDate,e:recEmpId,f:{rok:1}});
 }
 function rptReject(){
   if(!canManage()||!adminOK){ toast('관리자만 할 수 있습니다'); return; }
@@ -5671,6 +6354,7 @@ function rptReject(){
   r.rok=0; DB.records[recDate][recEmpId]=r; save(); queueRec(recDate,recEmpId);
   openRec(recEmpId,recDate); recRerender();
   toast('신고를 반려했습니다 — 찍은 시각 그대로 둡니다');
+  notifyEmp('dc',recEmpId,`✗ ${decDay({d:recDate})} 지각 정정 신고가 반려되었습니다`,{rec:true,d:recDate,e:recEmpId,f:{rok:0}});
 }
 /* ================== 위치 확인 출퇴근 ==================
    출퇴근 버튼을 누른 순간에만 GPS를 1회 읽는다(상시 추적 아님 — 법적으로도 이 방식이 안전).
@@ -5867,6 +6551,7 @@ function devId(){
 function pushWho(){ // 이 기기가 누구 것인지 (직원이면 본인 id, 관리자 기기면 _admin)
   const c=cloudCfg();
   if(c&&c.role==='staff'&&c.myEmpId){ const e=emp(c.myEmpId); return {id:c.myEmpId,name:(e&&e.name)||'직원'}; }
+  if(c&&c.role==='admin'&&!adminOK)return {id:'_kiosk',name:'공용 기기'};   // 관리자 비밀번호를 넣지 않은 기기(동료가 쓰는 출퇴근 기기) — 직원 신청 알림을 받지 않는다 (2026-12-01)
   return {id:'_admin',name:'관리자 기기'};
 }
 function pushOn(){ return !!(DB.settings&&DB.settings.pushSub); }
